@@ -35,7 +35,7 @@ Dat script (gewone Python 3, geen pakketten) zet rond elke pagina dezelfde kop, 
 | `assets/js/main.js` | Menu, animaties bij het scrollen, uploadvakken, versturen van de formulieren |
 | `assets/js/webshop.js` | Toont de producten, filter, productvenster met personalisatie |
 | `assets/data/producten.json` | **De producten van de webshop** (naam, categorie, prijs, tekst, foto) |
-| `assets/js/configurator-memory-box.js`, `memory-box-3d.js` | Samensteller herinneringsdoos (ongewijzigd, enkel het mailadres) |
+| `assets/js/configurator-memory-box.js`, `memory-box-3d.js` | Samensteller herinneringsdoos (2D + 3D voorbeeld): doos met deksel of boek |
 | `assets/js/configurator-organizer.js` | Samensteller organizer-wand: hangt de bakjes op het raster zoals de generator dat doet |
 | `assets/js/materialen.js` | Laadt de stalen en toont ze (filter, detailvenster, zoom) |
 | `assets/downloads/creafluxe-sjabloon.svg` | Sjabloon 600 × 305 mm met lagen voor snijden, lijngraveren en vlakgraveren |
@@ -59,7 +59,7 @@ Soorten aanvragen (`kind` in `aanvraag.json`): `atelier`, `webshop`, `memory-box
 
 - **Webshop**: geen winkelmandje en geen online betaling. De klant stuurt een bestelling door; jij bevestigt met prijs, voorbeeld en betaalgegevens.
 - **Organizer-wand**: de mail bevat `organizer-wand-config.py.txt` met `WALL_W`, `WALL_H`, `BOXES` en `LAYOUT`, klaar om in `product-tools/organizing-wall/generator/config.py` te plakken. De admin-app kent dit product nog niet (strikt schema), dus naar de intake gaat enkel de beschrijving in tekst.
-- **Herinneringsdoos**: ongewijzigd (`configuratie-memory-box.json` in de mail, `configuration` naar de intake).
+- **Herinneringsdoos**: `configuratie-memory-box.json` in de mail, `configuration` naar de intake. Model `style`: `classic` of `book`. Het boek heeft geen `lid` en `feet`, `lidSide` is de kant van de rug; de kaft moet op de plaat passen, in één stuk of met het achterplat in twee delen (`bookCut` / `BOOK_PLATE` in de JavaScript en `mbBookCut` / `MB_BOOK` in `php/memory-box.php`: dezelfde berekening als `bookbox.py` van de generator, getallen gelijk aan zijn `config.py`).
 
 ## Producten van de webshop
 

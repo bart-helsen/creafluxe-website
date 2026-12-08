@@ -9,14 +9,14 @@
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/Manrope-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/style.css?v=6">
+  <link rel="stylesheet" href="assets/css/style.css?v=10">
   <meta property="og:title" content="Herinneringsdoos samenstellen · Creafluxe">
   <meta property="og:description" content="Stel je eigen houten herinneringsdoos samen: formaat, deksel, vakken en een gravure met naam en datum. Creafluxe snijdt en graveert ze op maat.">
   <meta property="og:type" content="website">
   <script>document.documentElement.classList.add("js");</script>
   <script type="importmap">{"imports": {"three": "./assets/vendor/three/three.module.min.js"}}</script>
-  <script defer src="assets/js/main.js?v=6"></script>
-  <script defer src="assets/js/configurator-memory-box.js?v=6"></script>
+  <script defer src="assets/js/main.js?v=10"></script>
+  <script defer src="assets/js/configurator-memory-box.js?v=10"></script>
 </head>
 <body>
   <a class="skip" href="#main">Naar de inhoud</a>
@@ -46,7 +46,7 @@
         <div class="section-head">
           <p class="eyebrow">Zelf samenstellen</p>
           <h1>Herinneringsdoos</h1>
-          <p class="section-intro">Een houten doos met vingerverbindingen voor foto's, kaartjes en kleine schatten. Kies het formaat, het deksel en de vakken, en wat er op het deksel gegraveerd wordt. Je krijgt binnen twee werkdagen een prijs; pas als je akkoord gaat, maak ik ze.</p>
+          <p class="section-intro">Een houten doos met vingerverbindingen voor foto's, kaartjes en kleine schatten, als doos met deksel of in de vorm van een boek. Kies het formaat, het deksel en de vakken, en wat er op het deksel gegraveerd wordt. Je krijgt binnen twee werkdagen een prijs; pas als je akkoord gaat, maak ik ze.</p>
         </div>
 
         <noscript><p class="hint is-warning">De samensteller werkt met JavaScript. Staat dat uit? Beschrijf je doos dan via het <a href="atelier.html#aanvraag">aanvraagformulier</a>.</p></noscript>
@@ -75,9 +75,18 @@
           </div>
 
           <div class="config-steps">
-            <!-- 1. Formaat -->
+            <!-- 1. Model -->
             <fieldset class="config-step">
-              <legend><span class="step-label">1</span> Formaat</legend>
+              <legend><span class="step-label">1</span> Model</legend>
+              <div class="choice-grid">
+                <label class="choice"><input type="radio" name="style" value="classic" checked><span><strong>Doos met deksel</strong><small>Opliggend, schuif- of scharnierdeksel, op pootjes of vlak.</small></span></label>
+                <label class="choice"><input type="radio" name="style" value="book"><span><strong>Boek</strong><small>Ziet eruit als een gesloten boek met harde kaft. De kaft is het deksel, de naam staat ook op de rug.</small></span></label>
+              </div>
+            </fieldset>
+
+            <!-- 2. Formaat -->
+            <fieldset class="config-step">
+              <legend><span class="step-label">2</span> Formaat</legend>
               <div class="choice-grid" id="size-presets">
                 <label class="choice"><input type="radio" name="size" value="180x120x70"><span><strong>Klein</strong><small>180 × 120 × 70 mm</small></span></label>
                 <label class="choice"><input type="radio" name="size" value="220x160x100" checked><span><strong>Standaard</strong><small>220 × 160 × 100 mm · foto's 10 × 15 liggen plat</small></span></label>
@@ -99,11 +108,35 @@
                 </div>
                 <p class="hint">Binnenmaat. Breedte 120–340, diepte 100–250, hoogte 50–150 mm.</p>
               </div>
+              <p class="hint is-warning" id="book-size-hint" role="alert" hidden></p>
+              <p class="hint" id="book-cut-hint" hidden></p>
             </fieldset>
 
-            <!-- 2. Deksel -->
+            <!-- 3. Deksel (doos) of rug (boek) -->
             <fieldset class="config-step">
-              <legend><span class="step-label">2</span> Deksel</legend>
+              <legend><span class="step-label">3</span> <span id="lid-step-title">Deksel</span></legend>
+              <div class="field" id="spine-side-field" hidden>
+                <span class="field-label" id="spine-side-label">De rug van het boek zit</span>
+                <div class="segmented" role="radiogroup" aria-labelledby="spine-side-label">
+                  <label><input type="radio" name="spine-side" value="left" checked><span>Links</span></label>
+                  <label><input type="radio" name="spine-side" value="right"><span>Rechts</span></label>
+                  <label><input type="radio" name="spine-side" value="back"><span>Achteraan</span></label>
+                  <label><input type="radio" name="spine-side" value="front"><span>Vooraan</span></label>
+                </div>
+                <p class="hint" id="spine-side-hint">Gezien vanaf de voorkant, de kant waar je de naam leest. Links is zoals een boek dat voor je ligt. De kaft opent aan de rug, de drie andere kanten tonen gegraveerde bladzijden.</p>
+              </div>
+              <div class="field" id="lock-field" hidden>
+                <span class="field-label" id="lock-label">Zo blijft het boek dicht</span>
+                <div class="choice-grid" role="radiogroup" aria-labelledby="lock-label">
+                  <label class="choice"><input type="radio" name="lock" value="snap" checked><span><strong>Klikslot</strong><small>Twee houten klikjes aan de binnenkant. Als het boek dicht is, zie je er niets van.</small></span></label>
+                  <label class="choice"><input type="radio" name="lock" value="elastic"><span><strong>Elastiek</strong><small>Een elastiek rond het boek, zoals bij een notitieboek.</small></span></label>
+                  <label class="choice"><input type="radio" name="lock" value="ribbon"><span><strong>Lint</strong><small>Twee linten die je aan de voorrand in een strik knoopt.</small></span></label>
+                  <label class="choice"><input type="radio" name="lock" value="strap"><span><strong>Leren riempje</strong><small>Een riempje dat je over een houten knoop op de kaft sluit.</small></span></label>
+                  <label class="choice"><input type="radio" name="lock" value="none"><span><strong>Geen sluiting</strong><small>De kaft ligt op de doos, maar veert een klein beetje open.</small></span></label>
+                </div>
+                <p class="hint is-warning" id="lock-hint" hidden></p>
+              </div>
+              <div id="classic-lid-fields">
               <div class="choice-grid">
                 <label class="choice"><input type="radio" name="lid" value="lift" checked><span><strong>Opliggend</strong><small>Ligt erop en til je eraf. Kan een fotovenster hebben.</small></span></label>
                 <label class="choice"><input type="radio" name="lid" value="slide"><span><strong>Schuifdeksel</strong><small>Schuift uit de doos, naar de kant die jij kiest.</small></span></label>
@@ -136,11 +169,12 @@
                   <label><input type="radio" name="feet" value="flat"><span>Vlak</span></label>
                 </div>
               </div>
+              </div>
             </fieldset>
 
-            <!-- 3. Vakken -->
+            <!-- 4. Vakken -->
             <fieldset class="config-step">
-              <legend><span class="step-label">3</span> Vakken</legend>
+              <legend><span class="step-label">4</span> Vakken</legend>
               <div class="field-row">
                 <div class="field">
                   <label for="c-div-x">Naast elkaar (links-rechts)</label>
@@ -158,9 +192,9 @@
               <p class="hint" id="div-hint"></p>
             </fieldset>
 
-            <!-- 4. Gravure -->
+            <!-- 5. Gravure -->
             <fieldset class="config-step">
-              <legend><span class="step-label">4</span> Op het deksel</legend>
+              <legend><span class="step-label">5</span> <span id="engrave-step-title">Op het deksel</span></legend>
               <div class="field">
                 <span class="field-label" id="motif-label">Wat komt er in het midden?</span>
                 <div class="segmented" role="radiogroup" aria-labelledby="motif-label">
@@ -219,11 +253,12 @@
                   <input id="c-date" type="text" maxlength="30" value="" placeholder="bv. 12 · 05 · 2024">
                 </div>
               </div>
+              <p class="hint" id="spine-name-hint" hidden>De naam komt ook op de rug van het boek, tussen twee sierlijntjes.</p>
             </fieldset>
 
-            <!-- 5. Gegevens -->
+            <!-- 6. Gegevens -->
             <fieldset class="config-step">
-              <legend><span class="step-label">5</span> Je gegevens</legend>
+              <legend><span class="step-label">6</span> Je gegevens</legend>
               <div class="field-row">
                 <div class="field">
                   <label for="f-name">Naam</label>

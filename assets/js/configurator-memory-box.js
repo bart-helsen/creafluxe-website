@@ -7,11 +7,17 @@
 // "artworkMode": "vector" or "photo" (grey tones as fine dots) for the customer's own picture; null without artwork.
 // "lidSide": where a sliding lid opens to / where the hinge sits ("front", "back", "left" or
 // "right", seen from the front of the box); null for the lift lid.
+// "style": "classic" (the box with a lid) or "book" (looks like a closed hardcover book). A book has no "lid", no
+// "feet" and no photo window; its "lidSide" is the side of the spine ("left" = a book lying in front of you).
+// "lock" (book only): what keeps the book shut - "snap" (default), "elastic", "ribbon", "strap", "magnets" (not offered
+// here) or "none"; generator: BOOK_LOCK in bookbox.py.
 (function () {
   "use strict";
 
   var form = document.getElementById("config-form");
   if (!form) return;
+  // "?v=6" of this script (tools/build.py), passed on to the 3D module so a new version is fetched as well.
+  var assetVersion = document.currentScript ? new URL(document.currentScript.src).search : "";
 
   // Same limits as the admin schema (tested in the generator at every corner).
   var LIMITS = { w: [120, 340], d: [100, 250], h: [50, 150] };
@@ -21,6 +27,20 @@
   // border and leaves no room for the name (the generator sits it 35% from the back).
   var PHOTO_MARGIN = { w: 30, d: 63 };
   var LID_OVERHANG = 4, LID_RADIUS = 6, BORDER_INSET = 12, RAIL_IN = 4.5;
+  // Book (generator: bookbox.py): the covers stick out BOOK_SQUARE past the pages, the cover bends around the spine
+  // with inside radius BOOK_BEND_R, BOOK_SPINE_GAP behind the wall at the spine.
+  var BOOK_SQUARE = 3, BOOK_BEND_R = 12, BOOK_SPINE_GAP = 2, BOOK_CORNER = 2;
+  // The book's cover must fit on the plate of the laser (see bookCut). Same numbers as
+  // product-tools/memory-box/generator/config.py (T, SHEET_*, FIT, TAB_*, SEAM_DOVETAIL) and MB_BOOK in php/memory-box.php.
+  var BOOK_PLATE = { t: 5, w: 600, h: 300, margin: 2, fit: 0.1 };
+  var BOOK_TAB = { w: 14, pitch: 40 };   // TAB_W, TAB_PITCH (where the walls stand in the cover)
+  var BOOK_DOVETAIL_DEPTH = 8;          // SEAM_DOVETAIL[2]
+  var SPINE_WORDS = { left: "links", right: "rechts", back: "achteraan", front: "vooraan" };
+  // Book: what keeps it shut. Snap catch, ribbon and strap sit at the front edge (the side opposite the spine), so a
+  // divider parallel to that edge must keep this far from its inside (mm, to the middle of the divider). The
+  // generator needs up to 27 (snap) / 21 mm; same numbers as MB_LOCK_FORE_CLEAR (php) and LOCK_FORE_CLEAR (admin).
+  var LOCK_NAMES = { snap: "klikslot", elastic: "elastiek", ribbon: "lint", strap: "leren riempje", magnets: "verborgen magneetjes", none: "geen sluiting" };
+  var LOCK_FORE_CLEAR = { snap: 30, ribbon: 24, strap: 24 };
 
   var $ = function (id) { return document.getElementById(id); };
   var radio = function (name) { var r = form.querySelector('input[name="' + name + '"]:checked'); return r ? r.value : null; };
@@ -57,8 +77,75 @@
   function usableWidth(inner, lid, side) { return slideAlongWidth(lid, side) ? inner.w - 2 * T : inner.w; }
   function usableDepth(inner, lid, side) { return slideAlongDepth(lid, side) ? inner.d - 2 * T : inner.d; }
 
+  function isBook() { return radio("style") === "book"; }
+
+  // How the cover of a book with this inside size, spine side and dividers is cut (bookbox.py, build_base / _seam):
+  // "one" = back cover, spine and front cover in one piece (the nicest); "two" = too long for the plate, so the back
+  // cover is cut in two under the box (dovetails, the side walls stand across the seam); null = does not fit at all.
+  // Mirrors the generator, a little stricter near the limits (checked against it on 3000 random sizes).
+  // Same check in php/memory-box.php (mbBookCut): change them together.
+  function pyRound(x) {                       // Python's round(): halves go to the even number
+    var r = Math.round(x);
+    return Math.abs(x - Math.floor(x) - 0.5) < 1e-9 && r % 2 ? r - 1 : r;
+  }
+  function tabSpans(L) {
+    var n = Math.max(1, pyRound(L / BOOK_TAB.pitch)), w = Math.min(BOOK_TAB.w, 0.6 * L / n), out = [];
+    for (var i = 0; i < n; i++) out.push([(i + 0.5) * L / n - w / 2, (i + 0.5) * L / n + w / 2]);
+    return out;
+  }
+  function bookCut(inner, side, dividers, dividersY) {
+    var t = BOOK_PLATE.t, F = BOOK_PLATE.fit, SQ = BOOK_SQUARE, h = BOOK_DOVETAIL_DEPTH, m = 1.5;
+    var flip = function (fr) { return fr.map(function (f) { return 1 - f; }); };
+    // the generator builds the book with the spine at the back, then turns it (left = 1 quarter turn, ...)
+    var turns = { back: 0, left: 1, front: 2, right: 3 }[side];
+    var xs = [dividers, dividersY, flip(dividers), flip(dividersY)][turns];
+    var ys = [dividersY, flip(dividers), flip(dividersY), dividers][turns];
+    var sideways = turns % 2 === 1;
+    var W = sideways ? inner.d : inner.w, D = sideways ? inner.w : inner.d;
+    var Wo = W + 2 * t, Do = D + 2 * t;
+    var A = (Math.PI / 2) * (BOOK_BEND_R + t / 2);
+    var Lx = Wo + 2 * SQ, Lb = Do + BOOK_SPINE_GAP + SQ, Q = 2 * Lb + 2 * A + inner.h - 2 * BOOK_BEND_R;
+    var uw = BOOK_PLATE.w - 2 * BOOK_PLATE.margin - 1, uh = BOOK_PLATE.h - 2 * BOOK_PLATE.margin - 1;
+    if ((Lx <= uw && Q <= uh) || (Lx <= uh && Q <= uw)) return "one";
+    var room = Lx <= uh ? uw : Lx <= uw ? uh : 0;
+    if (!room) return null;
+    var sp = tabSpans(Do - 2 * t);
+    var lo = Q - SQ - room, hi = room - SQ - h;
+    if (sp.length > 1) { lo = Math.max(lo, t + sp[0][1]); hi = Math.min(hi, t + sp[sp.length - 1][0]); }
+    // the seam may not cross a slot, its dovetails not a slot of the front / back wall or of a divider
+    var blocked = [[-F / 2 - m - h, t + F / 2 + m], [Do - t - F / 2 - m - h, Do + F / 2 + m]];
+    sp.forEach(function (s) { blocked.push([t + s[0] - F / 2 - m - (xs.length ? h : 0), t + s[1] + F / 2 + m]); });
+    ys.forEach(function (f) {
+      var y = t + f * D;
+      blocked.push([y - (t + F) / 2 - m - h, y + (t + F) / 2 + m]);
+    });
+    for (var k = 0; lo + k * 0.25 <= hi + 1e-9; k++) {
+      var y = lo + k * 0.25;
+      if (blocked.every(function (b) { return !(b[0] < y && y < b[1]); })) return "two";
+    }
+    return null;
+  }
+  function bookFits(o, side) { return bookCut(o.inner, side, o.dividers, o.dividersY) !== null; }
+  // Book: distance (mm) from the inside of the wall opposite the spine (the front edge of the book) to the nearest
+  // divider parallel to it; Infinity when there is none.
+  function foreEdgeClear(inner, side, dividers, dividersY) {
+    var fr = side === "left" || side === "right" ? dividers : dividersY;
+    var size = side === "left" || side === "right" ? inner.w : inner.d;
+    var far = side === "left" || side === "front";      // the front edge is on the right / at the back: count from 1
+    return fr.reduce(function (m, f) { return Math.min(m, (far ? 1 - f : f) * size); }, Infinity);
+  }
+  function lockFits(lock, inner, side, dividers, dividersY) {
+    return !LOCK_FORE_CLEAR[lock] || foreEdgeClear(inner, side, dividers, dividersY) >= LOCK_FORE_CLEAR[lock];
+  }
+
+  function dividerChoice() {
+    return { dividers: fractions(Number($("c-div-x").value)), dividersY: fractions(Number($("c-div-y").value)) };
+  }
+
   // Where the lid opens (sliding lid) or where the hinge sits (hinge); null for the lift lid.
+  // Book: the side of the spine.
   function lidSide(lid) {
+    if (isBook()) return radio("spine-side") || "left";
     if (lid === "slide") return radio("slide-side") || "front";
     if (lid === "hinge") return radio("hinge-side") || "back";
     return null;
@@ -81,11 +168,13 @@
     var motif = radio("motif");
     var file = $("c-artwork").files[0];
     var qty = Math.min(50, Math.max(1, Math.round(Number($("f-quantity").value) || 1)));
-    return {
+    var book = isBook();
+    var c = {
       product: "memory-box",
       version: 1,
       quantity: qty,
       options: {
+        style: book ? "book" : "classic",
         lid: lid,
         lidSide: lidSide(lid),
         inner: inner,
@@ -99,23 +188,69 @@
         photoWindow: motif === "photo" ? photoSize() : null,
         artwork: motif === "artwork" && file ? file.name : null,
         // How the artwork is engraved: "vector" = solid shapes (logo, drawing), "photo" = grey tones as fine dots.
-        artworkMode: motif === "artwork" && file ? artworkMode(file) : null
+        artworkMode: motif === "artwork" && file ? artworkMode(file) : null,
+        lock: radio("lock") || "snap"
       }
     };
+    // A book has no lid type, no feet and no photo window; only a book has a lock.
+    if (book) { delete c.options.lid; delete c.options.feet; c.options.photoWindow = null; }
+    else delete c.options.lock;
+    return c;
   }
 
   // ------------------------------------------------- keep choices valid
 
   function syncControls() {
     var inner = innerSize();
-    var lid = radio("lid");
+    var book = isBook();
+    var lid = book ? null : radio("lid");
     $("custom-size").hidden = radio("size") !== "custom";
+    $("classic-lid-fields").hidden = book;
+    $("spine-side-field").hidden = !book;
+    $("lock-field").hidden = !book;
+    $("lid-step-title").textContent = book ? "Rug en sluiting" : "Deksel";
+    $("engrave-step-title").textContent = book ? "Op de kaft" : "Op het deksel";
+    $("tab-lid").textContent = book ? "Kaft" : "Deksel";
+    $("spine-name-hint").hidden = !book;
     $("slide-side-field").hidden = lid !== "slide";
     $("hinge-side-field").hidden = lid !== "hinge";
-    var side = lidSide(lid);
 
-    // Photo window: lift lid only.
+    // Book: only the sides of the spine where the cover fits on the plate (the cover runs across the spine).
+    var fitting = [], divs = dividerChoice();
+    form.querySelectorAll('input[name="spine-side"]').forEach(function (r) {
+      r.disabled = book && bookCut(inner, r.value, divs.dividers, divs.dividersY) === null;
+      r.parentNode.title = r.disabled ? "Te groot als boek met de rug aan deze kant" : "";
+      if (!r.disabled) fitting.push(r);
+    });
+    if (book && fitting.length && !fitting.some(function (r) { return r.checked; })) fitting[0].checked = true;
+    var tooBig = book && !fitting.length;
+    $("book-size-hint").hidden = !tooBig;
+    $("book-size-hint").textContent = tooBig
+      ? "Zo groot kan ik de kaft van een boek niet snijden. Kies een kleiner formaat, minder vakken, of een doos met deksel." : "";
+    var side = lidSide(lid);
+    // Book: the closures at the front edge need room there; a divider too close to it rules them out.
+    var lockOff = [];
+    form.querySelectorAll('input[name="lock"]').forEach(function (r) {
+      r.disabled = book && !lockFits(r.value, inner, side, divs.dividers, divs.dividersY);
+      r.closest("label").title = r.disabled ? "Er staat een tussenschot te dicht bij de voorrand van het boek" : "";
+      if (r.disabled) lockOff.push(LOCK_NAMES[r.value]);
+    });
+    var lockNow = form.querySelector('input[name="lock"]:checked');
+    if (book && lockNow && lockNow.disabled) form.querySelector('input[name="lock"][value="elastic"]').checked = true;
+    $("lock-hint").hidden = !(book && lockOff.length);
+    $("lock-hint").textContent = book && lockOff.length
+      ? "Met deze vakken staat er een tussenschot te dicht bij de voorrand van het boek: " + lockOff.join(", ") +
+        " kan dan niet. Kies minder vakken in die richting als je dat wel wil." : "";
+    // Book: the cover in one piece, or (larger books) the back cover in two, joined under the box.
+    var cut = book && !tooBig ? bookCut(inner, side, divs.dividers, divs.dividersY) : null;
+    $("book-cut-hint").hidden = !cut;
+    $("book-cut-hint").textContent = cut === "one"
+      ? "De kaft (achterplat, rug en voorplat) wordt uit één plaat gesneden."
+      : cut === "two" ? "Voor dit formaat is de kaft langer dan mijn plaat: het achterplat bestaat uit twee delen, onder de doos verbonden met zwaluwstaarten. Aan de buitenkant zie je een fijne naad op de bodem." : "";
+
+    // Photo window: lift lid only (not on the book).
     var photoInput = form.querySelector('input[name="motif"][value="photo"]');
+    $("motif-photo-wrap").hidden = book;
     photoInput.disabled = lid !== "lift";
     if (photoInput.disabled && photoInput.checked) form.querySelector('input[name="motif"][value="ornament"]').checked = true;
     $("motif-photo-wrap").title = photoInput.disabled ? "Enkel bij het opliggende deksel" : "";
@@ -253,6 +388,7 @@
     var Wo = inner.w + 2 * T, Do = inner.d + 2 * T;
     var slide = o.lid === "slide";
     var side = o.lidSide;
+    if (o.style === "book") return drawCover(o);
     var LW = slide ? Wo : Wo + 2 * LID_OVERHANG, LD = slide ? Do : Do + 2 * LID_OVERHANG;
     var k = Math.min(340 / LW, 230 / LD);                        // px per mm
     var x = (400 - LW * k) / 2, y = (300 - LD * k) / 2;
@@ -288,6 +424,37 @@
       engr = [x + BORDER_INSET * k, y + BORDER_INSET * k, x + (LW - BORDER_INSET) * k, y + (LD - BORDER_INSET) * k];
     }
 
+    drawEngraving(o, engr, k, x, y, LW, LD);
+    return { x: x, y: y, w: LW * k, h: LD * k };   // the lid (slide: the box top), in viewBox px
+  }
+
+  // The book seen from above: the front cover, and the cover bending round the spine on the spine side.
+  function drawCover(o) {
+    var inner = o.inner, side = o.lidSide || "left";
+    var sideways = side === "left" || side === "right";
+    var along = (sideways ? inner.d : inner.w) + 2 * T + 2 * BOOK_SQUARE;               // length of the spine
+    var across = (sideways ? inner.w : inner.d) + 2 * T + BOOK_SPINE_GAP + BOOK_SQUARE;  // spine bend to the edge
+    var LW = sideways ? across : along, LD = sideways ? along : across;
+    var bulge = BOOK_BEND_R + T;
+    var TW = LW + (sideways ? bulge : 0), TD = LD + (sideways ? 0 : bulge);
+    var k = Math.min(340 / TW, 230 / TD);
+    var x0 = (400 - TW * k) / 2, y0 = (300 - TD * k) / 2;
+    var x = x0 + (side === "left" ? bulge * k : 0), y = y0 + (side === "back" ? bulge * k : 0);
+    var b = bulge * k;
+    el("rect", {
+      x: f1(side === "left" ? x0 : side === "right" ? x + LW * k - b : x),
+      y: f1(side === "back" ? y0 : side === "front" ? y + LD * k - b : y),
+      width: f1(sideways ? 2 * b : LW * k), height: f1(sideways ? LD * k : 2 * b),
+      rx: f1(sideways ? b : 2 * k), ry: f1(sideways ? 2 * k : b), class: "wood-dark"
+    });
+    el("rect", { x: f1(x), y: f1(y), width: f1(LW * k), height: f1(LD * k), rx: f1(BOOK_CORNER * k), class: "wood" });
+    var engr = [x + BORDER_INSET * k, y + BORDER_INSET * k, x + (LW - BORDER_INSET) * k, y + (LD - BORDER_INSET) * k];
+    drawEngraving(o, engr, k, x, y, LW, LD);
+    return { x: x, y: y, w: LW * k, h: LD * k };   // the front cover, in viewBox px
+  }
+
+  // Border, motif, name and date inside the engraving area engr (px) of a lid LW x LD mm at (x, y), k px per mm.
+  function drawEngraving(o, engr, k, x, y, LW, LD) {
     drawBorder(o.border, engr[0], engr[1], engr[2], engr[3], k);
     var pad = o.border === "none" ? 2 * k : 10 * k;
     var cx = (engr[0] + engr[2]) / 2, top = engr[1] + pad, bottom = engr[3] - pad, maxW = engr[2] - engr[0] - 2 * pad;
@@ -343,7 +510,6 @@
       dt.textContent = o.date;
       fitText(dt, maxW);
     }
-    return { x: x, y: y, w: LW * k, h: LD * k };   // the lid (slide: the box top), in viewBox px
   }
 
   function drawInside(c) {
@@ -371,12 +537,13 @@
     var td = el("text", { x: lx - 4, y: f1(iy + ih / 2), "text-anchor": "middle", class: "dim", transform: "rotate(-90 " + (lx - 4) + " " + f1(iy + ih / 2) + ")" });
     td.textContent = (inner.d - 2 * linerY) + " mm";
     var tf = el("text", { x: f1(x + (Wo * k) / 2), y: f1(y - 8), "text-anchor": "middle", class: "dim" });
-    tf.textContent = "achterkant";
+    tf.textContent = o.style === "book" ? "achterkant · rug " + SPINE_WORDS[o.lidSide || "left"] : "achterkant";
   }
 
   var LID_NAMES = { lift: "opliggend deksel", slide: "schuifdeksel", hinge: "scharnierdeksel" };
   var SIDE_NAMES = { front: "de voorkant", back: "de achterkant", left: "links", right: "rechts" };
   function lidText(o) {
+    if (o.style === "book") return "boek, rug " + SPINE_WORDS[o.lidSide || "left"] + ", " + LOCK_NAMES[o.lock || "snap"];
     if (o.lid === "slide") return LID_NAMES.slide + " (schuift open naar " + SIDE_NAMES[o.lidSide] + ")";
     if (o.lid === "hinge") return LID_NAMES.hinge + " (scharnier " + (o.lidSide === "left" || o.lidSide === "right" ? "" : "aan ") + SIDE_NAMES[o.lidSide] + ")";
     return LID_NAMES.lift;
@@ -396,9 +563,16 @@
     }
 
     var o = c.options, extra = o.lid === "slide" ? 6 : 14;
+    var outer = [o.inner.w + extra, o.inner.d + extra, o.inner.h + 14];
+    if (o.style === "book") {
+      // along the spine: pages + the covers sticking out; across: pages, the room at the spine, the spine and the edge
+      var sideways = o.lidSide === "left" || o.lidSide === "right";
+      var plusAlong = 2 * T + 2 * BOOK_SQUARE, plusAcross = 3 * T + BOOK_SPINE_GAP + BOOK_BEND_R + BOOK_SQUARE;
+      outer = [o.inner.w + (sideways ? plusAcross : plusAlong), o.inner.d + (sideways ? plusAlong : plusAcross), o.inner.h + 2 * T];
+    }
     var parts = o.dividers.length + 1 === 1 && o.dividersY.length + 1 === 1 ? "1 vak" : (o.dividers.length + 1) * (o.dividersY.length + 1) + " vakken";
     $("preview-desc").textContent = "Binnenmaat " + o.inner.w + " × " + o.inner.d + " × " + o.inner.h + " mm, buitenmaat ca. " +
-      (o.inner.w + extra) + " × " + (o.inner.d + extra) + " × " + (o.inner.h + 14) + " mm · " + lidText(o) + " · " + parts + ".";
+      outer.join(" × ") + " mm · " + lidText(o) + " · " + parts + ".";
   }
 
   // ----------------------------------------------------------- events
@@ -506,8 +680,13 @@
       viewer.lookLow(false); viewer.setOpen(true); syncLidButton();
     }
     if (e.target.name === "feet") { viewer.setOpen(false); viewer.lookLow(true); syncLidButton(); }
+    // a new model or spine side: show the closed book (or box) first
+    if (e.target.name === "style" || e.target.name === "spine-side") { viewer.lookLow(false); viewer.setOpen(false); syncLidButton(); }
   });
-  function syncLidButton() { $("lid-toggle").textContent = viewer && viewer.isOpen() ? "Sluit deksel" : "Open deksel"; }
+  function syncLidButton() {
+    var open = viewer && viewer.isOpen();
+    $("lid-toggle").textContent = isBook() ? (open ? "Sluit boek" : "Open boek") : (open ? "Sluit deksel" : "Open deksel");
+  }
   $("lid-toggle").addEventListener("click", function () {
     if (!viewer) return;
     viewer.setOpen(!viewer.isOpen());
@@ -523,7 +702,7 @@
     no3d();
   } else {
     $("tab-3d").hidden = false;
-    import(new URL("assets/js/memory-box-3d.js", document.baseURI).href)
+    import(new URL("assets/js/memory-box-3d.js" + assetVersion, document.baseURI).href)
       .then(function (mod) {
         viewer = mod.createViewer($("preview-3d"));
         $("preview-3d-loading").hidden = true;
@@ -589,6 +768,16 @@
     e.preventDefault();
     render();
     var c = readConfig();
+    if (c.options.style === "book" && !bookFits(c.options, c.options.lidSide)) {
+      setStatus("Dit formaat is te groot voor een boek. Kies een kleiner formaat of een doos met deksel.", "error");
+      $("book-size-hint").scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    if (c.options.style === "book" && !lockFits(c.options.lock, c.options.inner, c.options.lidSide, c.options.dividers, c.options.dividersY)) {
+      setStatus("Deze sluiting past niet bij deze vakken. Kies een andere sluiting of minder vakken.", "error");
+      $("lock-field").scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
     if (!validate(c)) { setStatus("Controleer de gemarkeerde velden.", "error"); return; }
     $("c-configuration").value = JSON.stringify(c);
 
