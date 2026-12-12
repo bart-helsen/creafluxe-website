@@ -326,6 +326,7 @@ p { margin: 0; text-wrap: pretty; }
 .case { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--space-12); align-items: center; }
 .case-media { margin: 0; background: #fff; border: 1px solid var(--rule); padding: var(--space-6); }
 .case-body { display: grid; gap: var(--space-4); }
+.case + .case { margin-top: var(--space-16); }
 .specs { margin: var(--space-2) 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--rule); }
 .specs div { padding: var(--space-3) 0; border-bottom: 1px solid var(--rule); }
 .specs dt { font-size: 12px; font-weight: 500; color: var(--ink-muted); }
