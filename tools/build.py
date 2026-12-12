@@ -26,7 +26,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
-VERSION = "10"   # raise when CSS or JS changes, so browsers fetch the new files
+VERSION = "11"   # raise when CSS or JS changes, so browsers fetch the new files
 
 NAV = [
     ("atelier", "atelier.html", "Atelier"),
