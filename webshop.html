@@ -9,13 +9,13 @@
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/Manrope-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/style.css?v=11">
+  <link rel="stylesheet" href="assets/css/style.css?v=12">
   <meta property="og:title" content="Webshop · Creafluxe">
   <meta property="og:description" content="Kies een product dat Creafluxe al maakte en personaliseer het met een naam, tekst of eigen foto. Of stel zelf een herinneringsdoos of organizer-wand samen.">
   <meta property="og:type" content="website">
   <script>document.documentElement.classList.add("js");</script>
-  <script defer src="assets/js/main.js?v=11"></script>
-  <script defer src="assets/js/webshop.js?v=11"></script>
+  <script defer src="assets/js/main.js?v=12"></script>
+  <script defer src="assets/js/webshop.js?v=12"></script>
 </head>
 <body>
   <a class="skip" href="#main">Naar de inhoud</a>
@@ -144,6 +144,8 @@
               data-success="Bedankt! Je bestelling is doorgestuurd. Je krijgt zo dadelijk een bevestiging per e-mail.">
           <input type="hidden" name="kind" value="webshop">
           <input type="hidden" name="product_id" value="">
+
+          <div id="shop-options" hidden></div>
 
           <div class="field" id="shop-text-field">
             <label for="s-text">Tekst op je product <span class="optional">(optioneel)</span></label>

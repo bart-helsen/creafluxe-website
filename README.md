@@ -34,7 +34,8 @@ Dat script (gewone Python 3, geen pakketten) zet rond elke pagina dezelfde kop, 
 | `assets/css/style.css` | Alle opmaak, volgens het Creafluxe design system (inhoudstafel bovenaan het bestand) |
 | `assets/js/main.js` | Menu, animaties bij het scrollen, uploadvakken, versturen van de formulieren |
 | `assets/js/webshop.js` | Toont de producten, filter, productvenster met personalisatie |
-| `assets/data/producten.json` | **De producten van de webshop** (naam, categorie, prijs, tekst, foto) |
+| `assets/data/producten.json` | Producten van de webshop die nog niet in de Catalogus van de admin-app staan |
+| `php/producten.php`, `php/producten-common.php`, `php/product-foto.php` | Producten uit de Catalogus van de admin-app (met prijs, opties en foto) plus `producten.json`, met cache |
 | `assets/js/configurator-memory-box.js`, `memory-box-3d.js` | Samensteller herinneringsdoos (2D + 3D voorbeeld): doos met deksel of boek |
 | `assets/js/configurator-organizer.js` | Samensteller organizer-wand: hangt de bakjes op het raster zoals de generator dat doet |
 | `assets/js/materialen.js` | Laadt de stalen en toont ze (filter, detailvenster, zoom) |
@@ -63,7 +64,11 @@ Soorten aanvragen (`kind` in `aanvraag.json`): `atelier`, `webshop`, `memory-box
 
 ## Producten van de webshop
 
-Bewerk `assets/data/producten.json`. Per product: `id`, `name`, `category`, `text`, optioneel `price` (euro per stuk; zonder prijs toont de site "Prijs op aanvraag"), optioneel `image` (foto 4:3, bv. `assets/img/producten/doosje.jpg`) en `personalise` (`"text"`, `"file"` of allebei). Zonder foto toont de site een lijntekening (`art`, getekend in `assets/js/webshop.js`).
+De webshop toont eerst de producten uit de **Catalogus** van de admin-app: elk product dat *Actief* is en waarbij **Tonen in de webshop** aanstaat. Naam, omschrijving, basisprijs (incl. btw), de opties (materiaal, maat, stijl, ontwerp, met hun meerprijs) en de hoofdfoto komen uit de admin-app; het veld *Filter / categorie* wordt de categorie op de site (leeg: "Producten"). De SKU is de id op de site, dus `webshop.html#408-001-11` opent dat product. De lijst wordt 5 minuten bewaard: een wijziging in de admin-app staat dus binnen 5 minuten online. Is de admin-app onbereikbaar, dan gebruikt de site de laatste goede lijst (tot een week oud), of anders enkel `producten.json`.
+
+Daarna volgen de producten uit `assets/data/producten.json`, voor wat nog niet in de Catalogus staat. Bewerk dat bestand zo: Per product: `id`, `name`, `category`, `text`, optioneel `price` (euro per stuk; zonder prijs toont de site "Prijs op aanvraag"), optioneel `image` (foto 4:3, bv. `assets/img/producten/doosje.jpg`) en `personalise` (`"text"`, `"file"` of allebei). Zonder foto toont de site een lijntekening (`art`, getekend in `assets/js/webshop.js`). Een product uit de Catalogus zonder foto krijgt een lijntekening die bij de naam past.
+
+Bij een bestelling controleert `php/aanvraag.php` het product en de gekozen opties tegen dezelfde lijst; de mail en `aanvraag.json` vermelden de SKU, de opties en de prijs per stuk.
 
 ## Materialen (stalen uit de admin-app)
 
