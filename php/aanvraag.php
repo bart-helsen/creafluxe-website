@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/memory-box.php';
 require_once __DIR__ . '/organizing-wall.php';
+require_once __DIR__ . '/producten-common.php';
 
 // Settings come from private/config.php (EasyHost) or, when that file is
 // absent, from environment variables (Railway test site).
@@ -69,15 +70,10 @@ function field(string $key, int $max): string
     return mb_substr($v, 0, $max);
 }
 
-/** The webshop products (assets/data/producten.json), by id. */
-function shopProducts(): array
+/** Euro amount as on the site: 9,95 or 35. */
+function euro(float $v): string
 {
-    $data = json_decode((string) @file_get_contents(__DIR__ . '/../assets/data/producten.json'), true);
-    $out = [];
-    foreach ((array) ($data['products'] ?? []) as $p) {
-        if (is_array($p) && isset($p['id'], $p['name']) && empty($p['configurator'])) $out[(string) $p['id']] = $p;
-    }
-    return $out;
+    return str_replace(',00', '', number_format($v, 2, ',', '.'));
 }
 
 // Which form this is: a configurator sends "product", the others send "kind".
@@ -138,15 +134,32 @@ if ($kind === 'configurator') {
     if ($configuration === null) respond(false, 'Je keuzes konden niet worden gelezen. Herlaad de pagina en probeer opnieuw.', 422);
 }
 
-// A webshop request names a product from assets/data/producten.json.
+// A webshop request names a product from the Catalogus (admin app) or from
+// assets/data/producten.json; see php/producten-common.php.
 $shopItem = null;
 $shopQty = 1;
 $shopText = '';
+$shopOptions = [];   // [['label' => 'Maat', 'value' => '5 cm', 'priceDelta' => 2.0], ...]
+$shopUnitPrice = null;
 if ($kind === 'webshop') {
-    $shopItem = shopProducts()[field('product_id', 60)] ?? null;
+    $shopItem = shop_products_by_id()[field('product_id', 60)] ?? null;
     if ($shopItem === null) respond(false, 'Dit product werd niet gevonden. Herlaad de pagina en probeer opnieuw.', 422);
     $shopQty = max(1, min(50, (int) ($_POST['quantity'] ?? 1)));
     $shopText = field('personal_text', 300);
+    // Every option of a Catalogus product needs one of its own values.
+    $posted = is_array($_POST['options'] ?? null) ? $_POST['options'] : [];
+    foreach ((array) ($shopItem['options'] ?? []) as $opt) {
+        $chosen = trim((string) ($posted[$opt['type']] ?? ''));
+        $hit = null;
+        foreach ($opt['values'] as $v) {
+            if ($v['value'] === $chosen) $hit = $v;
+        }
+        if ($hit === null) respond(false, 'Kies een ' . mb_strtolower($opt['label']) . '.', 422);
+        $shopOptions[] = ['label' => $opt['label'], 'value' => $hit['value'], 'priceDelta' => (float) $hit['priceDelta']];
+    }
+    if (isset($shopItem['price']) && is_numeric($shopItem['price'])) {
+        $shopUnitPrice = (float) $shopItem['price'] + array_sum(array_column($shopOptions, 'priceDelta'));
+    }
 }
 
 // Delivery: an address is only needed when the customer asks for delivery.
@@ -232,8 +245,16 @@ if ($product === 'memory-box') {
     $designBrief = $summary;
     $subjectPrefix = 'Nieuwe aanvraag organizer-wand: ';
 } elseif ($kind === 'webshop') {
-    $summary = "Product: {$shopItem['name']} (webshop, {$shopItem['id']})\nAantal: $shopQty"
-        . (isset($shopItem['price']) ? "\nPrijs op de website: EUR {$shopItem['price']} per stuk" : "\nPrijs: op aanvraag")
+    $optionText = '';
+    foreach ($shopOptions as $o) {
+        $optionText .= "\n{$o['label']}: {$o['value']}" . ($o['priceDelta'] != 0 ? ' (+ EUR ' . euro($o['priceDelta']) . ')' : '');
+    }
+    $source = ($shopItem['source'] ?? '') === 'catalogus' ? "SKU {$shopItem['sku']}" : "webshop, {$shopItem['id']}";
+    $summary = "Product: {$shopItem['name']} ($source)\nAantal: $shopQty"
+        . $optionText
+        . ($shopUnitPrice !== null
+            ? "\nPrijs op de website: EUR " . euro($shopUnitPrice) . ' per stuk incl. btw, samen EUR ' . euro($shopUnitPrice * $shopQty)
+            : "\nPrijs: op aanvraag")
         . "\nTekst voor de personalisatie: " . ($shopText !== '' ? $shopText : '-')
         . "\nBijlagen: $fileList"
         . ($brief !== '' ? "\n\nOpmerkingen: $brief" : '')
@@ -346,8 +367,10 @@ $attach('aanvraag.json', json_encode([
     'material' => $material !== '' ? $material : null,
     'brief' => $brief !== '' ? $brief : null,
     'product' => $shopItem === null ? null : [
-        'id' => $shopItem['id'], 'name' => $shopItem['name'], 'price' => $shopItem['price'] ?? null,
-        'quantity' => $shopQty, 'personalText' => $shopText !== '' ? $shopText : null,
+        'id' => $shopItem['id'], 'sku' => $shopItem['sku'] ?? null, 'name' => $shopItem['name'],
+        'price' => $shopUnitPrice, 'quantity' => $shopQty,
+        'options' => array_map(fn($o) => ['name' => $o['label'], 'value' => $o['value']], $shopOptions),
+        'personalText' => $shopText !== '' ? $shopText : null,
     ],
     'configuration' => $configuration,
     'files' => array_column($files, 'name'),

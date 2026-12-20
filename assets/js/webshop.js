@@ -1,5 +1,6 @@
-// Webshop (webshop.html): shows the products from assets/data/producten.json as cards with
-// a category filter. A card opens the product with a form to personalise it (text, own
+// Webshop (webshop.html): shows the products from php/producten.php (the Catalogus of the
+// admin app plus assets/data/producten.json; the JSON alone when PHP is not available) as
+// cards with a category filter. A card opens the product with a form to personalise it (text, own
 // file, quantity); the form posts to php/aanvraag.php like the other request forms.
 (function () {
   "use strict";
@@ -27,6 +28,8 @@
   var products = [];
   var active = "";
   var lastFocus = null;
+  var current = null;
+  var optionsEl = document.getElementById("shop-options");
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -35,16 +38,35 @@
     return n;
   }
 
-  function priceText(p) {
-    if (typeof p.price !== "number") return "Prijs op aanvraag";
-    return "€ " + p.price.toFixed(2).replace(".", ",").replace(",00", "");
+  function euro(v) {
+    return "€ " + v.toFixed(2).replace(".", ",").replace(",00", "");
   }
 
-  function media(p, cls) {
+  function priceText(p) {
+    if (typeof p.price !== "number") return "Prijs op aanvraag";
+    var extra = (p.options || []).some(function (o) {
+      return o.values.some(function (v) { return v.priceDelta > 0; });
+    });
+    return (extra ? "Vanaf " : "") + euro(p.price);
+  }
+
+  // Price per piece with the options chosen in the form.
+  function chosenPrice(p) {
+    if (typeof p.price !== "number") return null;
+    var total = p.price;
+    (p.options || []).forEach(function (o) {
+      var sel = form.querySelector('select[data-option="' + o.type + '"]');
+      var hit = sel && o.values.find(function (v) { return v.value === sel.value; });
+      if (hit) total += hit.priceDelta;
+    });
+    return total;
+  }
+
+  function media(p, cls, large) {
     var wrap = el("span", cls);
     if (p.image) {
       var img = el("img");
-      img.src = p.image;
+      img.src = (large && p.imageLarge) || p.image;
       img.alt = "";
       img.loading = "lazy";
       wrap.appendChild(img);
@@ -104,10 +126,10 @@
     document.getElementById("shop-cat").textContent = p.category;
     document.getElementById("shop-title").textContent = p.name;
     document.getElementById("shop-text").textContent = p.text;
-    document.getElementById("shop-price").textContent = priceText(p) + (typeof p.price === "number" ? " per stuk" : "");
     var holder = document.getElementById("shop-media");
     holder.textContent = "";
-    holder.appendChild(media(p, "shop-dialog-art"));
+    holder.appendChild(media(p, "shop-dialog-art", true));
+    current = p;
 
     var wants = p.personalise || ["text", "file"];
     document.getElementById("shop-text-field").hidden = wants.indexOf("text") === -1;
@@ -120,10 +142,44 @@
     form.querySelector(".form-status").textContent = "";
     form.elements.product_id.value = p.id;
     document.getElementById("s-address").hidden = true;
+    renderOptions(p);
+    updatePrice();
 
     if (!dialog.open) dialog.showModal();
     dialog.scrollTop = 0;
     if (history.replaceState) history.replaceState(null, "", "#" + p.id);
+  }
+
+  // Options of a Catalogus product (Materiaal, Maat, ...): one list per kind.
+  function renderOptions(p) {
+    optionsEl.textContent = "";
+    (p.options || []).forEach(function (o) {
+      var field = el("div", "field");
+      var id = "s-opt-" + o.type.toLowerCase();
+      var label = el("label", null, o.label);
+      label.htmlFor = id;
+      var sel = el("select");
+      sel.id = id;
+      sel.name = "options[" + o.type + "]";
+      sel.setAttribute("data-option", o.type);
+      sel.required = true;
+      o.values.forEach(function (v) {
+        var opt = el("option", null, v.value + (v.priceDelta ? " (+ " + euro(v.priceDelta) + ")" : ""));
+        opt.value = v.value;
+        sel.appendChild(opt);
+      });
+      sel.addEventListener("change", updatePrice);
+      field.appendChild(label);
+      field.appendChild(sel);
+      optionsEl.appendChild(field);
+    });
+    optionsEl.hidden = !(p.options && p.options.length);
+  }
+
+  function updatePrice() {
+    if (!current) return;
+    var v = chosenPrice(current);
+    document.getElementById("shop-price").textContent = v === null ? "Prijs op aanvraag" : euro(v) + " per stuk";
   }
 
   dialog.addEventListener("close", function () {
@@ -150,11 +206,16 @@
   });
 
   // ---- Load ------------------------------------------------------------------
-  fetch("assets/data/producten.json", { headers: { Accept: "application/json" } })
-    .then(function (r) {
+  function getJson(url) {
+    return fetch(url, { headers: { Accept: "application/json" } }).then(function (r) {
       if (!r.ok) throw new Error("http " + r.status);
       return r.json();
-    })
+    });
+  }
+
+  // The feed with the Catalogus; the JSON file alone when PHP is not available.
+  getJson("php/producten.php")
+    .catch(function () { return getJson("assets/data/producten.json"); })
     .then(function (data) {
       products = ((data && data.products) || []).filter(function (p) { return p && p.id && p.name && !p.configurator; });
       if (!products.length) throw new Error("empty");
