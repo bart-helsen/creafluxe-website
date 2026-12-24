@@ -17,6 +17,16 @@
   font-display: swap;
 }
 
+/* Engraving fonts of the box configurator (FONTS in configurator-box.js); only fetched on that page. */
+@font-face { font-family: "MonteCarlo"; src: url("../fonts/montecarlo.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Bebas Neue"; src: url("../fonts/bebas-neue.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "DM Serif Display"; src: url("../fonts/dm-serif-display.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Fredoka"; src: url("../fonts/fredoka.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Playfair Display"; src: url("../fonts/playfair-display.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Satisfy"; src: url("../fonts/satisfy.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Space Mono"; src: url("../fonts/space-mono.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Stardos Stencil"; src: url("../fonts/stardos-stencil.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+
 :root {
   /* Design system */
   --creafluxe-orange: #e5622e;
@@ -467,6 +477,13 @@ p { margin: 0; text-wrap: pretty; }
 .segmented span { display: block; padding: 9px 16px; font-size: 14px; font-weight: 500; }
 .segmented input:checked + span { background: var(--creafluxe-gray); color: #fff; }
 .segmented input:focus-visible + span { outline: 2px solid var(--creafluxe-orange); outline-offset: -2px; }
+.font-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+.font-grid label { position: relative; cursor: pointer; }
+.font-grid input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.font-grid span { display: flex; align-items: center; height: 100%; min-height: 48px; padding: 6px 12px; border: 1px solid var(--rule-strong); background: #fff; font-size: 18px; line-height: 24px; }
+#text-style-fields:not([hidden]) { display: grid; gap: var(--space-4); }
+.font-grid input:checked + span { border-color: var(--creafluxe-orange); box-shadow: inset 0 0 0 1px var(--creafluxe-orange); }
+.font-grid input:focus-visible + span { outline: 2px solid var(--creafluxe-orange); outline-offset: 2px; }
 .segmented input:disabled + span { opacity: .4; cursor: not-allowed; }
 @media (max-width: 560px) {
   .field-row, .field-row-3, .choice-grid { grid-template-columns: 1fr; }
@@ -631,8 +648,7 @@ dialog { border-radius: 0; }
 .preview-svg .photo-hint { fill: #b9a68d; font: 500 11px var(--font-sans); }
 .preview-svg .dim { fill: var(--ink-muted); font: 500 11px var(--font-sans); }
 .preview-svg .dim-line { stroke: #b5aca3; stroke-width: .8; }
-.preview-svg .name { fill: #6b4a2b; font-family: "Edwardian Script ITC", "Snell Roundhand", "Segoe Script", "Brush Script MT", cursive; }
-.preview-svg .date { fill: #6b4a2b; font-family: Garamond, Georgia, serif; letter-spacing: .08em; }
+.preview-svg .lettering { fill: #6b4a2b; white-space: pre; }
 
 .config-steps { display: grid; gap: var(--space-8); }
 .config-step { border: 0; border-top: 1px solid var(--creafluxe-gray); margin: 0; padding: var(--space-6) 0 0; display: grid; gap: var(--space-4); min-width: 0; }

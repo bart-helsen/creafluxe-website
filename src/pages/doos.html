@@ -1,58 +1,23 @@
-<!doctype html>
-<!-- Gegenereerd uit src/pages/herinneringsdoos.html. Pas dat bestand aan en draai: python tools/build.py -->
-<html lang="nl-BE">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Herinneringsdoos samenstellen · Creafluxe</title>
-  <meta name="description" content="Stel je eigen houten herinneringsdoos samen: formaat, deksel, vakken en een gravure met naam en datum. Creafluxe snijdt en graveert ze op maat.">
-  <meta name="theme-color" content="#ffffff">
-  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="assets/fonts/Manrope-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/style.css?v=13">
-  <meta property="og:title" content="Herinneringsdoos samenstellen · Creafluxe">
-  <meta property="og:description" content="Stel je eigen houten herinneringsdoos samen: formaat, deksel, vakken en een gravure met naam en datum. Creafluxe snijdt en graveert ze op maat.">
-  <meta property="og:type" content="website">
-  <script>document.documentElement.classList.add("js");</script>
-  <script type="importmap">{"imports": {"three": "./assets/vendor/three/three.module.min.js"}}</script>
-  <script defer src="assets/js/main.js?v=13"></script>
-  <script defer src="assets/js/configurator-memory-box.js?v=13"></script>
-</head>
-<body>
-  <a class="skip" href="#main">Naar de inhoud</a>
-
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="./" aria-label="Creafluxe, naar de startpagina">
-        <img src="assets/img/logo.svg" alt="Creafluxe" width="212" height="94">
-      </a>
-      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
-        <span class="nav-toggle-bar" aria-hidden="true"></span>
-        <span class="sr-only">Menu</span>
-      </button>
-      <nav id="site-nav" class="site-nav" aria-label="Hoofdmenu">
-        <a href="atelier.html">Atelier</a>
-        <a href="webshop.html" aria-current="page">Webshop</a>
-        <a href="materialen.html">Materialen</a>
-        <a href="ontwerpgids.html">Ontwerpgids</a>
-        <a class="btn btn-small" href="atelier.html#aanvraag">Vraag een offerte</a>
-      </nav>
-    </div>
-  </header>
-
-<main id="main">
+<!--
+title: Doos samenstellen · Creafluxe
+description: Stel je eigen houten doos samen: formaat, deksel, vakken en een gravure met naam en datum. Creafluxe snijdt en graveert ze op maat.
+nav: webshop
+scripts: assets/js/configurator-box.js
+head: <script type="importmap">{"imports": {"three": "./assets/vendor/three/three.module.min.js"}}</script>
+-->
+  <main id="main">
     <section class="section config-section">
       <div class="container">
         <div class="section-head">
           <p class="eyebrow">Zelf samenstellen</p>
-          <h1>Herinneringsdoos</h1>
-          <p class="section-intro">Een houten doos met vingerverbindingen voor foto's, kaartjes en kleine schatten, als doos met deksel of in de vorm van een boek. Kies het formaat, het deksel en de vakken, en wat er op het deksel gegraveerd wordt. Je krijgt binnen twee werkdagen een prijs; pas als je akkoord gaat, maak ik ze.</p>
+          <h1>Doos</h1>
+          <p class="section-intro">Een houten doos met vingerverbindingen, voor wat je erin wil bewaren of cadeau wil geven, als doos met deksel of in de vorm van een boek. Kies het formaat, het deksel en de vakken, en wat er op het deksel gegraveerd wordt. Je krijgt binnen twee werkdagen een prijs; pas als je akkoord gaat, maak ik ze.</p>
         </div>
 
         <noscript><p class="hint is-warning">De samensteller werkt met JavaScript. Staat dat uit? Beschrijf je doos dan via het <a href="atelier.html#aanvraag">aanvraagformulier</a>.</p></noscript>
 
         <form class="config" id="config-form" action="php/aanvraag.php" method="post" enctype="multipart/form-data" novalidate>
-          <input type="hidden" name="product" value="memory-box">
+          <input type="hidden" name="product" value="box">
           <input type="hidden" name="configuration" id="c-configuration" value="">
 
           <!-- Live preview -->
@@ -249,6 +214,20 @@
                   <input id="c-date" type="text" maxlength="30" value="" placeholder="bv. 12 · 05 · 2024">
                 </div>
               </div>
+              <div id="text-style-fields" hidden>
+                <div class="field" id="text-position-field">
+                  <span class="field-label" id="text-position-label">Plaats van de tekst</span>
+                  <div class="segmented" role="radiogroup" aria-labelledby="text-position-label">
+                    <label><input type="radio" name="text-position" value="top"><span>Boven</span></label>
+                    <label id="text-middle-wrap"><input type="radio" name="text-position" value="middle" checked><span>Midden</span></label>
+                    <label><input type="radio" name="text-position" value="bottom"><span>Onder</span></label>
+                  </div>
+                </div>
+                <div class="field">
+                  <span class="field-label" id="font-label">Lettertype</span>
+                  <div class="font-grid" id="font-choices" role="radiogroup" aria-labelledby="font-label"></div>
+                </div>
+              </div>
               <p class="hint" id="spine-name-hint" hidden>De naam komt ook op de rug van het boek, tussen twee sierlijntjes. De datum staat erbij als er plaats is.</p>
             </fieldset>
 
@@ -302,27 +281,3 @@
       </div>
     </section>
   </main>
-
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <img src="assets/img/logo-wit.svg" alt="Creafluxe" width="180" height="80" loading="lazy">
-      <div class="footer-cols">
-        <div>
-          <p class="footer-label">Maken</p>
-          <p><a href="atelier.html">Atelier</a><br><a href="webshop.html">Webshop</a><br><a href="herinneringsdoos.html">Herinneringsdoos</a><br><a href="organizer-wand.html">Organizer-wand</a></p>
-        </div>
-        <div>
-          <p class="footer-label">Weten</p>
-          <p><a href="materialen.html">Materialen</a><br><a href="ontwerpgids.html">Ontwerpgids</a><br><a href="privacy.html">Privacy</a></p>
-        </div>
-        <div>
-          <p class="footer-label">Contact</p>
-          <p><a href="mailto:contact@creafluxe.be">contact@creafluxe.be</a><br><a href="https://www.instagram.com/creafluxe/" rel="noopener">Instagram</a><br><a href="https://www.facebook.com/profile.php?id=61586495937170" rel="noopener">Facebook</a></p>
-          <!-- TODO: adres of regio, telefoon en ondernemingsnummer (verplicht te vermelden) -->
-        </div>
-      </div>
-      <p class="footer-small">© <span id="year">2026</span> Creafluxe · Bring your design to life</p>
-    </div>
-  </footer>
-</body>
-</html>

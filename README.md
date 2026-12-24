@@ -11,7 +11,7 @@ Korte homepage die doorverwijst, en per taak een eigen pagina:
 | `index.html` | Home: hero met snijplan-animatie, drie vertrekpunten, werkwijze, technieken, een realisatie, over mij |
 | `atelier.html` | Eigen idee: uitleg, offerteformulier met upload en optionele levering, veelgestelde vragen |
 | `webshop.html` | Bestaande producten personaliseren (tekst, eigen bestand, aantal) en de twee samenstellers |
-| `herinneringsdoos.html` | Samensteller herinneringsdoos (2D + 3D voorbeeld) |
+| `doos.html` | Samensteller doos (2D + 3D voorbeeld) |
 | `organizer-wand.html` | Samensteller organizer-wand: grootte van de wand, maten en aantal bakjes, live indeling |
 | `materialen.html` | Technieken met animaties, overzicht per materiaal, stalen uit de admin-app |
 | `ontwerpgids.html` | Gids voor wie voor het eerst een bestand maakt, met sjabloon om te downloaden |
@@ -36,12 +36,12 @@ Dat script (gewone Python 3, geen pakketten) zet rond elke pagina dezelfde kop, 
 | `assets/js/webshop.js` | Toont de producten, filter, productvenster met personalisatie |
 | `assets/data/producten.json` | Producten van de webshop die nog niet in de Catalogus van de admin-app staan |
 | `php/producten.php`, `php/producten-common.php`, `php/product-foto.php` | Producten uit de Catalogus van de admin-app (met prijs, opties en foto) plus `producten.json`, met cache |
-| `assets/js/configurator-memory-box.js`, `memory-box-3d.js` | Samensteller herinneringsdoos (2D + 3D voorbeeld): doos met deksel of boek |
+| `assets/js/configurator-box.js`, `box-3d.js` | Samensteller doos (2D + 3D voorbeeld): doos met deksel of boek |
 | `assets/js/configurator-organizer.js` | Samensteller organizer-wand: hangt de bakjes op het raster zoals de generator dat doet |
 | `assets/js/materialen.js` | Laadt de stalen en toont ze (filter, detailvenster, zoom) |
 | `assets/downloads/creafluxe-sjabloon.svg` | Sjabloon 600 × 305 mm met lagen voor snijden, lijngraveren en vlakgraveren |
 | `php/aanvraag.php` | Verwerkt alle formulieren: admin-app, e-mail naar jou, bevestiging naar de klant |
-| `php/memory-box.php`, `php/organizing-wall.php` | Controleren de keuzes van een samensteller en zetten ze in woorden |
+| `php/box.php`, `php/organizing-wall.php` | Controleren de keuzes van een samensteller en zetten ze in woorden |
 | `php/materialen.php`, `php/materiaal-foto.php`, `php/materialen-common.php` | Stalen en foto's uit de admin-app, met cache |
 | `private/config.example.php` | Voorbeeld van de instellingen; kopieer naar `private/config.php` |
 
@@ -56,11 +56,11 @@ Elk formulier post naar `php/aanvraag.php`. Dat script:
 
 Leest de admin-app de mailbox offer@ uit, laat `intake_key` dan leeg. Anders komt elke aanvraag twee keer binnen.
 
-Soorten aanvragen (`kind` in `aanvraag.json`): `atelier`, `webshop`, `memory-box`, `organizing-wall`.
+Soorten aanvragen (`kind` in `aanvraag.json`): `atelier`, `webshop`, `box`, `organizing-wall`.
 
 - **Webshop**: geen winkelmandje en geen online betaling. De klant stuurt een bestelling door; jij bevestigt met prijs, voorbeeld en betaalgegevens.
 - **Organizer-wand**: de mail bevat `organizer-wand-config.py.txt` met `WALL_W`, `WALL_H`, `BOXES` en `LAYOUT`, klaar om in `product-tools/organizing-wall/generator/config.py` te plakken. De admin-app kent dit product nog niet (strikt schema), dus naar de intake gaat enkel de beschrijving in tekst.
-- **Herinneringsdoos**: `configuratie-memory-box.json` in de mail, `configuration` naar de intake. Model `style`: `classic` of `book`. Het boek heeft geen `lid` en `feet`, `lidSide` is de kant van de rug en `lock` de sluiting (`elastic`, `strap` of `none`; standaard het elastiek). Het boek heeft houten kaften en een rug van stof als scharnier (`clothbook.py` van de generator). De maten in `BOOK` (JavaScript, 2D en 3D) volgen zijn `config.py`; het riempje vraagt minstens 150 mm van rug tot voorrand (`STRAP_MIN` / `MB_STRAP_MIN`).
+- **Doos**: `configuratie-doos.json` in de mail, `configuration` naar de intake. Model `style`: `classic` of `book`. Het boek heeft geen `lid` en `feet`, `lidSide` is de kant van de rug en `lock` de sluiting (`elastic`, `strap` of `none`; standaard het elastiek). Het boek heeft houten kaften en een rug van stof als scharnier (`clothbook.py` van de generator). De maten in `BOOK` (JavaScript, 2D en 3D) volgen zijn `config.py`; het riempje vraagt minstens 150 mm van rug tot voorrand (`STRAP_MIN` / `BOX_STRAP_MIN`). `textPosition` (`top`, `middle`, `bottom`) is de plaats van naam en datum, `font` het lettertype: dezelfde lijst staat in `FONTS` (`configurator-box.js`), `BOX_FONTS` (`php/box.php`), `decor.py` van de generator en de admin-app. De bestanden staan in `assets/fonts` (vrij te gebruiken, licenties erbij). Het oude adres `herinneringsdoos.html` verwijst door naar `doos.html` (`.htaccess`).
 
 ## Producten van de webshop
 

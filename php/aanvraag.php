@@ -2,8 +2,8 @@
 // Handler for every request form on the site:
 //   - Atelier (atelier.html): an idea, with files and an optional delivery address.
 //   - Webshop (webshop.html): an existing product with the customer's text and file.
-//   - Configurators (herinneringsdoos.html, organizer-wand.html): "product" and a
-//     "configuration" JSON; see memory-box.php and organizing-wall.php.
+//   - Configurators (doos.html, organizer-wand.html): "product" and a
+//     "configuration" JSON; see box.php and organizing-wall.php.
 //
 // 1. Validates the form and blocks obvious spam (honeypot, too-fast submit,
 //    same-origin check, simple per-IP rate limit).
@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/memory-box.php';
+require_once __DIR__ . '/box.php';
 require_once __DIR__ . '/organizing-wall.php';
 require_once __DIR__ . '/producten-common.php';
 
@@ -42,7 +42,7 @@ const ALLOWED_EXT = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'heic', 'pdf', 'svg', 
 const RETURN_PAGES = [
     'atelier' => 'atelier.html?fout=1#aanvraag',
     'webshop' => 'webshop.html?fout=1',
-    'memory-box' => 'herinneringsdoos.html?fout=1',
+    'box' => 'doos.html?fout=1',
     'organizing-wall' => 'organizer-wand.html?fout=1',
 ];
 
@@ -127,7 +127,7 @@ $configuration = null;
 if ($kind === 'configurator') {
     $json = (string) ($_POST['configuration'] ?? '');
     $configuration = match ($product) {
-        'memory-box' => memoryBoxConfiguration($json),
+        'box' => boxConfiguration($json),
         'organizing-wall' => organizingWallConfiguration($json),
         default => null,
     };
@@ -212,7 +212,7 @@ if (!empty($_FILES['files']['name'][0])) {
     }
 }
 
-// The memory box only sends a file when the customer chose their own artwork.
+// The box only sends a file when the customer chose their own artwork.
 if ($configuration !== null && $product === 'organizing-wall') {
     $files = [];
 } elseif ($configuration !== null) {
@@ -231,14 +231,14 @@ $deliveryText = $delivery === null ? 'Levering: ophalen'
     : "Levering: aan huis\n{$delivery['street']}\n{$delivery['postcode']} {$delivery['city']}\n{$delivery['country']}"
         . ($delivery['notes'] !== '' ? "\nOpmerking: {$delivery['notes']}" : '');
 $subjectPrefix = 'Nieuwe aanvraag: ';
-// Only the memory box has a shape the admin app knows (its schema is strict).
+// Only the box has a shape the admin app knows (its schema is strict).
 $intakeConfiguration = null;
 
-if ($product === 'memory-box') {
+if ($product === 'box') {
     // The admin app lists the choices itself; the brief only carries the remarks.
     $designBrief = $brief !== '' ? "Opmerkingen: $brief" : '';
-    $summary = memoryBoxSummary($configuration) . ($designBrief !== '' ? "\n\n$designBrief" : '');
-    $subjectPrefix = 'Nieuwe aanvraag herinneringsdoos: ';
+    $summary = boxSummary($configuration) . ($designBrief !== '' ? "\n\n$designBrief" : '');
+    $subjectPrefix = 'Nieuwe aanvraag doos: ';
     $intakeConfiguration = $configuration;
 } elseif ($product === 'organizing-wall') {
     $summary = organizingWallSummary($configuration) . ($brief !== '' ? "\n\nOpmerkingen: $brief" : '');
@@ -375,8 +375,8 @@ $attach('aanvraag.json', json_encode([
     'configuration' => $configuration,
     'files' => array_column($files, 'name'),
 ], $jsonFlags) . "\n", 'application/json');
-if ($product === 'memory-box') {
-    $attach('configuratie-memory-box.json', json_encode($configuration, $jsonFlags) . "\n", 'application/json');
+if ($product === 'box') {
+    $attach('configuratie-doos.json', json_encode($configuration, $jsonFlags) . "\n", 'application/json');
 } elseif ($product === 'organizing-wall') {
     $attach('organizer-wand-config.py.txt', organizingWallGeneratorConfig($configuration), 'text/plain');
 }
