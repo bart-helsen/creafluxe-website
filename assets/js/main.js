@@ -98,7 +98,7 @@
   // ---- Request forms -----------------------------------------------------
   // Any <form data-request-form>. The configurators have their own script.
   var MAX_BYTES = 10 * 1024 * 1024;
-  var MAIL = "offer@creafluxe.be";
+  var MAIL = "offerte@creafluxe.be";
 
   function setupRequestForm(form) {
     var statusEl = form.querySelector(".form-status");
