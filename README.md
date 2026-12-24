@@ -51,10 +51,10 @@ Elk formulier post naar `php/aanvraag.php`. Dat script:
 
 1. controleert de invoer en houdt spam tegen;
 2. stuurt de aanvraag naar de admin-app (`intake_url`), als `intake_key` is ingevuld;
-3. mailt de aanvraag altijd naar **offer@creafluxe.be** (`notify_to`), met de bestanden van de klant en een bijlage `aanvraag.json` met dezelfde aanvraag in een vaste vorm (soort, klant, levering, product, configuratie, bestandsnamen), zodat de admin-app ze uit die mailbox kan oppikken;
+3. mailt de aanvraag altijd naar **offerte@creafluxe.be** (`notify_to`), met de bestanden van de klant en een bijlage `aanvraag.json` met dezelfde aanvraag in een vaste vorm (soort, klant, levering, product, configuratie, bestandsnamen), zodat de admin-app ze uit die mailbox kan oppikken;
 4. stuurt de klant een bevestiging.
 
-Leest de admin-app de mailbox offer@ uit, laat `intake_key` dan leeg. Anders komt elke aanvraag twee keer binnen.
+Leest de admin-app de mailbox offerte@ uit, laat `intake_key` dan leeg. Anders komt elke aanvraag twee keer binnen.
 
 Soorten aanvragen (`kind` in `aanvraag.json`): `atelier`, `webshop`, `box`, `organizing-wall`.
 
@@ -79,7 +79,7 @@ De foto's van de materialen beheer je in de admin-app (Materialen, bij *Stalen &
 1. Draai `python tools/build.py`.
 2. Kopieer `private/config.example.php` naar `private/config.php` en vul in wat nodig is.
 3. Upload alles naar de webroot (`src/` en `tools/` mogen thuisblijven). Staat `private/` liever buiten de webroot, pas dan het pad bovenaan `php/aanvraag.php` aan.
-4. Controleer dat de host PHP 8.1 of nieuwer gebruikt (met `curl` en `fileinfo`) en dat het postvak offer@creafluxe.be bestaat.
+4. Controleer dat de host PHP 8.1 of nieuwer gebruikt (met `curl` en `fileinfo`) en dat het postvak offerte@creafluxe.be bestaat.
 5. Stuur een testaanvraag vanaf elke pagina (atelier, webshop, beide samenstellers).
 
 De testsite op Railway (`Dockerfile`, test.creafluxe.be) werkt zoals voorheen; daar is geen mailserver, dus versturen geeft er een foutmelding.
@@ -96,5 +96,5 @@ php -S localhost:8080
 - **Teksten nakijken**: materialentabel (o.a. PVC, diktes), ontwerpgids (snijlijn ca. 0,2 mm, marge 2 mm, 100 pixels per cm voor foto's), veelgestelde vragen in het atelier, "binnen twee werkdagen", privacyverklaring.
 - Foto van het atelier op de homepage (`.placeholder` in `src/pages/index.html`).
 - Adres of regio, telefoon en ondernemingsnummer in de footer (zie `TODO` in `tools/build.py`).
-- Admin-app: `organizing-wall` en webshop-bestellingen als eigen soort opnemen, en `aanvraag.json` uit de mailbox offer@ inlezen.
+- Admin-app: `organizing-wall` en webshop-bestellingen als eigen soort opnemen, en `aanvraag.json` uit de mailbox offerte@ inlezen.
 - Design system: de extra tokens bovenaan `style.css` (lijnkleuren, tussenmaten, oranje op donker, foutkleur) eventueel toevoegen.

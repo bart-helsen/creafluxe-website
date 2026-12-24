@@ -9,7 +9,7 @@
 //    same-origin check, simple per-IP rate limit).
 // 2. Posts the request to the admin app as a CUSTOM intake
 //    (POST /api/orders/intake, see administration/docs/04 + 08), when intake_key is set.
-// 3. Always e-mails the request to offer@creafluxe.be with the customer's files and
+// 3. Always e-mails the request to offerte@creafluxe.be with the customer's files and
 //    an aanvraag.json that holds the same request in a fixed shape, so the admin
 //    app can pick it up from that mailbox and nothing is lost when the admin app is
 //    unreachable ("belt and braces", doc 08).
@@ -30,7 +30,7 @@ $configFile = __DIR__ . '/../private/config.php';
 $config = is_file($configFile) ? require $configFile : [
     'intake_url' => getenv('INTAKE_URL') ?: 'https://admin.creafluxe.be/api/orders/intake',
     'intake_key' => getenv('INTAKE_KEY') ?: '',
-    'notify_to' => getenv('NOTIFY_TO') ?: 'offer@creafluxe.be',
+    'notify_to' => getenv('NOTIFY_TO') ?: 'offerte@creafluxe.be',
     'mail_from' => getenv('MAIL_FROM') ?: 'noreply@creafluxe.be',
     'allowed_origins' => array_filter(array_map('trim', explode(',', getenv('ALLOWED_ORIGINS') ?: 'https://test.creafluxe.be'))),
 ];

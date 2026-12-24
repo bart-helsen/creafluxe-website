@@ -859,12 +859,12 @@
           setStatus("Bedankt! Je aanvraag is verstuurd. Je krijgt zo dadelijk een bevestiging per e-mail, en binnen twee werkdagen een prijs.", "success");
         } else {
           submitBtn.disabled = false;
-          setStatus(data.error || "Versturen is niet gelukt. Probeer het opnieuw of mail naar offer@creafluxe.be.", "error");
+          setStatus(data.error || "Versturen is niet gelukt. Probeer het opnieuw of mail naar offerte@creafluxe.be.", "error");
         }
       })
       .catch(function () {
         submitBtn.disabled = false;
-        setStatus("Geen verbinding. Controleer je internet en probeer het opnieuw, of mail naar offer@creafluxe.be.", "error");
+        setStatus("Geen verbinding. Controleer je internet en probeer het opnieuw, of mail naar offerte@creafluxe.be.", "error");
       });
   });
 })();
