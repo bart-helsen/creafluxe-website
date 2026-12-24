@@ -45,7 +45,7 @@ head: <script type="importmap">{"imports": {"three": "./assets/vendor/three/thre
               <legend><span class="step-label">1</span> Model</legend>
               <div class="choice-grid">
                 <label class="choice"><input type="radio" name="style" value="classic" checked><span><strong>Doos met deksel</strong><small>Opliggend, schuif- of scharnierdeksel, op pootjes of vlak.</small></span></label>
-                <label class="choice"><input type="radio" name="style" value="book"><span><strong>Boek</strong><small>Ziet eruit als een gesloten boek met harde kaft. De kaft is het deksel, de naam staat ook op de rug.</small></span></label>
+                <label class="choice"><input type="radio" name="style" value="book"><span><strong>Boek</strong><small>Ziet eruit als een gesloten boek, met houten kaften en een rug van stof. De kaft is het deksel, de naam staat ook op de rug.</small></span></label>
               </div>
             </fieldset>
 
@@ -73,8 +73,6 @@ head: <script type="importmap">{"imports": {"three": "./assets/vendor/three/thre
                 </div>
                 <p class="hint">Binnenmaat. Breedte 120–340, diepte 100–250, hoogte 50–150 mm.</p>
               </div>
-              <p class="hint is-warning" id="book-size-hint" role="alert" hidden></p>
-              <p class="hint" id="book-cut-hint" hidden></p>
             </fieldset>
 
             <!-- 3. Deksel (doos) of rug (boek) -->
@@ -88,18 +86,16 @@ head: <script type="importmap">{"imports": {"three": "./assets/vendor/three/thre
                   <label><input type="radio" name="spine-side" value="back"><span>Achteraan</span></label>
                   <label><input type="radio" name="spine-side" value="front"><span>Vooraan</span></label>
                 </div>
-                <p class="hint" id="spine-side-hint">Gezien vanaf de voorkant, de kant waar je de naam leest. Links is zoals een boek dat voor je ligt. De kaft opent aan de rug, de drie andere kanten tonen gegraveerde bladzijden.</p>
+                <p class="hint" id="spine-side-hint">Gezien vanaf de voorkant, de kant waar je de naam leest. Links is zoals een boek dat voor je ligt. De kaft draait open op de stoffen rug, de drie andere kanten tonen gegraveerde bladzijden.</p>
               </div>
               <div class="field" id="lock-field" hidden>
                 <span class="field-label" id="lock-label">Zo blijft het boek dicht</span>
                 <div class="choice-grid" role="radiogroup" aria-labelledby="lock-label">
-                  <label class="choice"><input type="radio" name="lock" value="snap" checked><span><strong>Klikslot</strong><small>Twee houten klikjes aan de binnenkant. Als het boek dicht is, zie je er niets van.</small></span></label>
-                  <label class="choice"><input type="radio" name="lock" value="elastic"><span><strong>Elastiek</strong><small>Een elastiek rond het boek, zoals bij een notitieboek.</small></span></label>
-                  <label class="choice"><input type="radio" name="lock" value="ribbon"><span><strong>Lint</strong><small>Twee linten die je aan de voorrand in een strik knoopt.</small></span></label>
+                  <label class="choice"><input type="radio" name="lock" value="elastic" checked><span><strong>Elastiek</strong><small>Een lus die je rond een houten knoop op de kaft haakt. Vlot open en dicht.</small></span></label>
                   <label class="choice"><input type="radio" name="lock" value="strap"><span><strong>Leren riempje</strong><small>Een riempje dat je over een houten knoop op de kaft sluit.</small></span></label>
-                  <label class="choice"><input type="radio" name="lock" value="none"><span><strong>Geen sluiting</strong><small>De kaft ligt op de doos, maar veert een klein beetje open.</small></span></label>
+                  <label class="choice"><input type="radio" name="lock" value="none"><span><strong>Geen sluiting</strong><small>De kaft ligt los op de doos.</small></span></label>
                 </div>
-                <p class="hint is-warning" id="lock-hint" hidden></p>
+                <p class="hint" id="lock-hint" hidden></p>
               </div>
               <div id="classic-lid-fields">
               <div class="choice-grid">
@@ -218,7 +214,7 @@ head: <script type="importmap">{"imports": {"three": "./assets/vendor/three/thre
                   <input id="c-date" type="text" maxlength="30" value="" placeholder="bv. 12 · 05 · 2024">
                 </div>
               </div>
-              <p class="hint" id="spine-name-hint" hidden>De naam komt ook op de rug van het boek, tussen twee sierlijntjes.</p>
+              <p class="hint" id="spine-name-hint" hidden>De naam komt ook op de rug van het boek, tussen twee sierlijntjes. De datum staat erbij als er plaats is.</p>
             </fieldset>
 
             <!-- 6. Gegevens -->

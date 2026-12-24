@@ -621,6 +621,10 @@ dialog { border-radius: 0; }
 @media (max-width: 640px) { .preview-3d-bar .caption { display: none; } }
 .preview-svg .wood { fill: #ecd7b4; stroke: #a9875f; stroke-width: 1; }
 .preview-svg .wood-dark { fill: #dcc29a; stroke: #a9875f; stroke-width: 1; }
+.preview-svg .cloth { fill: #2b3d5e; }
+.preview-svg .trim, .preview-svg .strap { fill: #6e4428; }
+.preview-svg .peg { fill: #7a4f2c; }
+.preview-svg .cord { fill: #2b2724; }
 .preview-svg .engrave { fill: none; stroke: #6b4a2b; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
 .preview-svg .engrave-fill { fill: #6b4a2b; }
 .preview-svg .window { fill: #f6f3ee; stroke: #a9875f; stroke-width: 1; }
