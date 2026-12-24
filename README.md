@@ -60,7 +60,7 @@ Soorten aanvragen (`kind` in `aanvraag.json`): `atelier`, `webshop`, `memory-box
 
 - **Webshop**: geen winkelmandje en geen online betaling. De klant stuurt een bestelling door; jij bevestigt met prijs, voorbeeld en betaalgegevens.
 - **Organizer-wand**: de mail bevat `organizer-wand-config.py.txt` met `WALL_W`, `WALL_H`, `BOXES` en `LAYOUT`, klaar om in `product-tools/organizing-wall/generator/config.py` te plakken. De admin-app kent dit product nog niet (strikt schema), dus naar de intake gaat enkel de beschrijving in tekst.
-- **Herinneringsdoos**: `configuratie-memory-box.json` in de mail, `configuration` naar de intake. Model `style`: `classic` of `book`. Het boek heeft geen `lid` en `feet`, `lidSide` is de kant van de rug; de kaft moet op de plaat passen, in één stuk of met het achterplat in twee delen (`bookCut` / `BOOK_PLATE` in de JavaScript en `mbBookCut` / `MB_BOOK` in `php/memory-box.php`: dezelfde berekening als `bookbox.py` van de generator, getallen gelijk aan zijn `config.py`).
+- **Herinneringsdoos**: `configuratie-memory-box.json` in de mail, `configuration` naar de intake. Model `style`: `classic` of `book`. Het boek heeft geen `lid` en `feet`, `lidSide` is de kant van de rug en `lock` de sluiting (`elastic`, `strap` of `none`; standaard het elastiek). Het boek heeft houten kaften en een rug van stof als scharnier (`clothbook.py` van de generator). De maten in `BOOK` (JavaScript, 2D en 3D) volgen zijn `config.py`; het riempje vraagt minstens 150 mm van rug tot voorrand (`STRAP_MIN` / `MB_STRAP_MIN`).
 
 ## Producten van de webshop
 
