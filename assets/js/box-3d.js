@@ -257,10 +257,10 @@ function fingerRows(height) {
 /**
  * A wall as a 2D outline, x along the wall (0..L), y up (0..H).
  * full(end, y0, y1): does the wall reach the very end (x = 0 or L) on this row?
- * arch: cut the bracket-foot arch between the legs. notch: [width, depth] scoop in the top, at the fractions `at` of L.
+ * arch: cut the bracket-foot arch between the legs. notch: [width, depth] scoop in the middle of the top.
  * t: thickness of the plate (= depth of the fingers).
  */
-function wallShape(L, H, rows, full, { arch = false, notch = null, at = [0.5], t: th = T } = {}) {
+function wallShape(L, H, rows, full, { arch = false, notch = null, t: th = T } = {}) {
   const pts = [];
   const endX = (end, isFull) => (end === 0 ? (isFull ? 0 : th) : isFull ? L : L - th);
   // bottom, left to right (with the arch)
@@ -283,11 +283,9 @@ function wallShape(L, H, rows, full, { arch = false, notch = null, at = [0.5], t
   // top, right to left (with the thumb scoop)
   if (notch) {
     const [nw, nd] = notch, n = 16;
-    for (const cx of at.map((f) => f * L).sort((a, b) => b - a)) {
-      for (let i = 0; i <= n; i++) {
-        const a = (i / n) * Math.PI;
-        pts.push([cx + (nw / 2) * Math.cos(a), H - nd * Math.sin(a)]);
-      }
+    for (let i = 0; i <= n; i++) {
+      const a = (i / n) * Math.PI;
+      pts.push([L / 2 + (nw / 2) * Math.cos(a), H - nd * Math.sin(a)]);
     }
   }
   // left end, top to bottom
@@ -427,7 +425,7 @@ export function createViewer(container) {
     const rows = fingerRows(H);
     const fb = (end, y0) => rows.findIndex((r) => r[0] === y0) % 2 === 0;
     const sd = (end, y0) => end === 1 || rows.findIndex((r) => r[0] === y0) % 2 === 1;   // no fingers at the spine
-    g.add(part(wallShape(Wo, H, rows, fb, { notch: THUMB, at: lock === "none" ? [0.5] : [0.27, 0.73], t }), t, mats.pages,
+    g.add(part(wallShape(Wo, H, rows, fb, { t }), t, mats.pages,
       (m) => m.position.set(-Wo / 2, t, Do / 2 - t)));
     const sideShape = wallShape(Do - t, H, rows, sd, { t });
     for (const x of [-Wo / 2, Wo / 2 - t]) {
