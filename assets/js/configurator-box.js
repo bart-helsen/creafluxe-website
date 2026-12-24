@@ -1,8 +1,8 @@
-// Memory box configurator (herinneringsdoos.html).
+// Box configurator (doos.html).
 //
 // The customer's choices become one JSON object, sent with the form as
 // "configuration". The admin app stores it on the request, and the generator
-// in product-tools/memory-box reads exactly this shape (generate.py --config).
+// in product-tools/box reads exactly this shape (generate.py --config).
 // Keep the three in step: see creafluxe-admin/src/lib/product-config.ts.
 // "artworkMode": "vector" or "photo" (grey tones as fine dots) for the customer's own picture; null without artwork.
 // "lidSide": where a sliding lid opens to / where the hinge sits ("front", "back", "left" or
@@ -11,6 +11,8 @@
 // "feet" and no photo window; its "lidSide" is the side of the spine ("left" = a book lying in front of you).
 // "lock" (book only): what keeps the book shut - "elastic" (default), "strap" or "none"; generator: BOOK_LOCK in
 // clothbook.py.
+// "textPosition": where the name and date go, "top", "middle" (default) or "bottom"; "font": a key of FONTS below
+// (default "standard"). Generator: TEXT_POSITION and decor.FONTS.
 (function () {
   "use strict";
 
@@ -29,19 +31,39 @@
   var LID_OVERHANG = 4, LID_RADIUS = 6, BORDER_INSET = 12, RAIL_IN = 4.5;
   // Book (generator: clothbook.py, 4 mm basswood): flat covers and a flat spine, joined by one strip of cloth. The covers
   // stick out BOOK.square past the pages; the gap between front cover and spine is the hinge; a ribbon (trim) lies over
-  // the edge of the cloth. Same numbers as BOOK in memory-box-3d.js and as generator/config.py (CLOTH_*, HINGE_GAP, CLASP_*).
+  // the edge of the cloth. Same numbers as BOOK in box-3d.js and as generator/config.py (CLOTH_*, HINGE_GAP, CLASP_*).
   var BOOK = { t: 4, square: 4, gap: 3, lap: 30, trim: 12, corner: 2, button: [10, 17], fromEdge: 26, strapW: 16, strapTail: 14 };
   var SPINE_WORDS = { left: "links", right: "rechts", back: "achteraan", front: "vooraan" };
   var LOCK_NAMES = { elastic: "elastiek", strap: "leren riempje", none: "geen sluiting" };
   // The strap needs a cover this deep (inside size from the spine to the front edge, mm), or it leaves no room for the
-  // name. Same as MB_STRAP_MIN in php/memory-box.php.
+  // name. Same as BOX_STRAP_MIN in php/box.php.
   var STRAP_MIN = 150;
+
+  // The fonts for the name and date: [css font-family, weight, name on the page]. Same keys as decor.FONTS (generator),
+  // BOX_FONTS (php/box.php) and the admin app; the files are in assets/fonts (style.css). "standard" has its own font
+  // for the date. A script has joined letters: the date is not spaced out and is measured by its digits.
+  var FONTS = {
+    "standard": ['"Edwardian Script ITC", "Snell Roundhand", "Segoe Script", "Brush Script MT", cursive', 400, "Standaard"],
+    "montecarlo": ['"MonteCarlo", cursive', 400, "MonteCarlo"],
+    "bebas-neue": ['"Bebas Neue", sans-serif', 400, "Bebas Neue"],
+    "dm-serif-display": ['"DM Serif Display", serif', 400, "DM Serif Display"],
+    "fredoka": ['"Fredoka", sans-serif', 500, "Fredoka"],
+    "manrope": ['"Manrope", sans-serif', 600, "Manrope"],
+    "playfair-display": ['"Playfair Display", serif', 400, "Playfair Display"],
+    "satisfy": ['"Satisfy", cursive', 400, "Satisfy"],
+    "space-mono": ['"Space Mono", monospace', 400, "Space Mono"],
+    "stardos-stencil": ['"Stardos Stencil", serif', 400, "Stardos Stencil"]
+  };
+  var STANDARD_DATE = ["Garamond, Georgia, serif", 400];
+  var SCRIPTS = ["montecarlo", "satisfy"];
+  // Room the border takes inside its line (mm): BORDER_EXTENT in decor.py.
+  var BORDER_EXTENT = { vine: 9, hearts: 4, stars: 4, dots: 2.5, scallop: 2.5, double: 3, none: 0 };
 
   var $ = function (id) { return document.getElementById(id); };
   var radio = function (name) { var r = form.querySelector('input[name="' + name + '"]:checked'); return r ? r.value : null; };
   var svg = $("preview-svg");
   var view = "3d";          // falls back to "lid" when 3D is not available
-  var viewer = null;        // the 3D view (assets/js/memory-box-3d.js), once loaded
+  var viewer = null;        // the 3D view (assets/js/box-3d.js), once loaded
   var artworkUrl = null;    // the customer's picture as a data URL (also used in the 3D lid)
 
   // ---------------------------------------------------------------- state
@@ -122,8 +144,9 @@
     var file = $("c-artwork").files[0];
     var qty = Math.min(50, Math.max(1, Math.round(Number($("f-quantity").value) || 1)));
     var book = isBook();
+    var hasText = !!($("c-name").value.trim() || $("c-date").value.trim());
     var c = {
-      product: "memory-box",
+      product: "box",
       version: 1,
       quantity: qty,
       options: {
@@ -138,6 +161,8 @@
         ornament: motif === "ornament" ? $("c-ornament").value : "none",
         name: $("c-name").value.trim(),
         date: $("c-date").value.trim(),
+        textPosition: hasText && motif !== "photo" ? radio("text-position") || "middle" : "middle",
+        font: hasText ? radio("font") || "standard" : "standard",
         photoWindow: motif === "photo" ? photoSize() : null,
         artwork: motif === "artwork" && file ? file.name : null,
         // How the artwork is engraved: "vector" = solid shapes (logo, drawing), "photo" = grey tones as fine dots.
@@ -152,6 +177,8 @@
   }
 
   // ------------------------------------------------- keep choices valid
+
+  var movedDown = false;    // "middle" became "bottom" because of a drawing
 
   function syncControls() {
     var inner = innerSize();
@@ -208,6 +235,16 @@
     $("artwork-mode-photo-wrap").title = svgFile ? "Een SVG kan enkel als tekening" : "";
     $("photo-field").hidden = motif !== "photo";
     $("c-artwork").disabled = motif !== "artwork";   // only sent when chosen
+
+    // The place and the font only matter with a name or date. With a photo window the text always goes in front of it;
+    // with a drawing it goes above or below it.
+    $("text-style-fields").hidden = !($("c-name").value.trim() || $("c-date").value.trim());
+    $("text-position-field").hidden = motif === "photo";
+    var middle = form.querySelector('input[name="text-position"][value="middle"]');
+    var below = form.querySelector('input[name="text-position"][value="bottom"]');
+    $("text-middle-wrap").hidden = motif === "artwork";
+    if (motif === "artwork" && middle.checked) { below.checked = true; movedDown = true; }
+    if (motif !== "artwork" && movedDown) { if (below.checked) middle.checked = true; movedDown = false; }
 
     // Compartments that would be too narrow.
     var hint = [];
@@ -305,11 +342,44 @@
     }
   }
 
-  function fitText(node, maxWidth) {
-    try {
-      var w = node.getComputedTextLength();
-      if (w > maxWidth) node.setAttribute("font-size", f1((Number(node.getAttribute("font-size")) * maxWidth) / w));
-    } catch (e) { /* not rendered yet */ }
+  // ---- lettering, laid out like decor.py (sizes in mm)
+
+  function fontOf(key, role) { return key === "standard" && role === "date" ? STANDARD_DATE : FONTS[key] || FONTS.standard; }
+
+  var measureCtx = document.createElement("canvas").getContext("2d");
+  // The ink around a text at font size 1: left / right of the start, above / below the baseline.
+  function ink(str, font) {
+    measureCtx.font = font[1] + " 100px " + font[0];
+    var m = measureCtx.measureText(str);
+    return { l: m.actualBoundingBoxLeft / 100, r: m.actualBoundingBoxRight / 100, a: m.actualBoundingBoxAscent / 100, d: m.actualBoundingBoxDescent / 100 };
+  }
+  // A text as a block of the stack: font size, letter spacing, width and height.
+  function lettering(str, font, size, spacing) {
+    var m = ink(str, font);
+    return { text: str, font: font, ink: m, size: size, spacing: spacing, w: (m.l + m.r) * size + spacing * (str.length - 1), h: (m.a + m.d) * size };
+  }
+  function nameBlock(o, maxH, maxW) {
+    var font = fontOf(o.font, "name"), m = ink(o.name, font);
+    return lettering(o.name, font, Math.min(maxH / (m.a + m.d), maxW / (m.l + m.r)), 0);
+  }
+  function dateBlock(o, height, spacing) {
+    var font = fontOf(o.font, "date"), script = SCRIPTS.indexOf(o.font) >= 0;
+    return lettering(o.date, font, height / ink(script ? "0" : "H", font).a, script ? 0 : spacing);
+  }
+  function shrink(b, q) {
+    b.w *= q; b.h *= q;
+    if (b.text) { b.size *= q; b.spacing *= q; } else b.scale *= q;
+    return b;
+  }
+  function tall(blocks, gap) { return blocks.reduce(function (t, b) { return t + b.h; }, 0) + gap * Math.max(0, blocks.length - 1); }
+  // Give every block of a stack its middle; cy = the middle of the stack (mm, downwards).
+  function stack(blocks, cy, gap) {
+    var y = cy - tall(blocks, gap) / 2;
+    blocks.forEach(function (b) { b.cy = y + b.h / 2; y += b.h + gap; });
+  }
+  function textCentre(position, top, bottom, total) {
+    if (position === "middle" || total >= bottom - top) return (top + bottom) / 2;
+    return position === "top" ? top + total / 2 : bottom - total / 2;
   }
 
   function drawLid(c) {
@@ -399,70 +469,87 @@
   // keep (px, optional): the motif, name and date stay inside this rectangle as well (clear of the button of a book).
   function drawEngraving(o, engr, k, x, y, LW, LD, keep) {
     drawBorder(o.border, engr[0], engr[1], engr[2], engr[3], k);
-    var pad = o.border === "none" ? 2 * k : 10 * k;
-    var left = engr[0] + pad, right = engr[2] - pad, top = engr[1] + pad, bottom = engr[3] - pad;
+    // the free area inside the border, in mm from (x, y)
+    var pad = BORDER_EXTENT[o.border] + 2;
+    var left = (engr[0] - x) / k + pad, right = (engr[2] - x) / k - pad, top = (engr[1] - y) / k + pad, bottom = (engr[3] - y) / k - pad;
     if (keep) {
-      left = Math.max(left, keep[0]); right = Math.min(right, keep[2]);
-      top = Math.max(top, keep[1]); bottom = Math.min(bottom, keep[3]);
+      left = Math.max(left, (keep[0] - x) / k); right = Math.min(right, (keep[2] - x) / k);
+      top = Math.max(top, (keep[1] - y) / k); bottom = Math.min(bottom, (keep[3] - y) / k);
     }
-    var cx = (left + right) / 2, maxW = right - left;
-    var nameH = o.name ? Math.min(30, (LD - 2 * BORDER_INSET) * 0.24) * k : 0;
-    var dateH = o.date ? 5.5 * k : 0;
-    var textH = (nameH ? nameH * 1.1 : 0) + (dateH ? dateH + 6 * k : 0);
-    var most = (o.artwork || o.ornament !== "none" ? 0.62 : 1) * (bottom - top);
-    if (keep && textH > most) {                                  // small cover: the texts a bit smaller
-      var q = Math.max(0.2, (most - (dateH ? 6 * k : 0)) / (nameH * 1.1 + dateH));
-      nameH *= q; dateH *= q;
-      textH = (nameH ? nameH * 1.1 : 0) + (dateH ? dateH + 6 * k : 0);
-    }
-    var motifTop = top, motifBottom = bottom - textH - (textH ? 4 * k : 0);
+    var cx = (left + right) / 2, W = right - left, H = bottom - top;
+    var px = function (v) { return x + v * k; }, py = function (v) { return y + v * k; };
+    var gap = 5, words = [];
 
     if (o.photoWindow) {
-      var pw = o.photoWindow.w * k, ph = o.photoWindow.h * k;
-      var wy = y + (LD - o.photoWindow.h) * 0.35 * k;
-      el("rect", { x: f1(cx - pw / 2), y: f1(wy), width: f1(pw), height: f1(ph), rx: f1(4 * k), class: "window" });
-      el("rect", { x: f1(cx - pw / 2 - 4 * k), y: f1(wy - 4 * k), width: f1(pw + 8 * k), height: f1(ph + 8 * k), rx: f1(6 * k), class: "engrave", "stroke-width": 0.6 });
-      var t = el("text", { x: f1(cx), y: f1(wy + ph / 2 + 4), "text-anchor": "middle", class: "photo-hint" });
+      var pw = o.photoWindow.w, ph = o.photoWindow.h, wy = (LD - ph) * 0.35;
+      el("rect", { x: f1(px(cx - pw / 2)), y: f1(py(wy)), width: f1(pw * k), height: f1(ph * k), rx: f1(4 * k), class: "window" });
+      el("rect", { x: f1(px(cx - pw / 2 - 4)), y: f1(py(wy - 4)), width: f1((pw + 8) * k), height: f1((ph + 8) * k), rx: f1(6 * k), class: "engrave", "stroke-width": 0.6 });
+      var t = el("text", { x: f1(px(cx)), y: f1(py(wy + ph / 2) + 4), "text-anchor": "middle", class: "photo-hint" });
       t.textContent = "jouw foto";
-      // Like the generator: name and date share the strip between the window and the front border.
-      var room = bottom - (wy + ph + 4 * k);
-      nameH = o.name ? Math.min(30 * k, room * (o.date ? 0.62 : 0.9)) : 0;
-      dateH = o.date ? Math.min(5.5 * k, room * 0.22) : 0;
-      textH = (nameH ? nameH * 1.1 : 0) + (dateH ? dateH + 6 * k : 0);
-      motifBottom = wy + ph + 4 * k + (room - textH) / 2;
-    } else if (o.artwork) {
-      var box = [cx - maxW / 2, motifTop, maxW, Math.max(10, motifBottom - motifTop)];
-      if (artworkUrl) {
-        el("image", { href: artworkUrl, x: f1(box[0]), y: f1(box[1]), width: f1(box[2]), height: f1(box[3]), preserveAspectRatio: "xMidYMid meet", style: (o.artworkMode === "photo" ? "filter: grayscale(1) sepia(.5)" : "filter: grayscale(1) sepia(.6) contrast(1.4)") + "; mix-blend-mode: multiply" });
-      } else {
-        el("rect", { x: f1(box[0]), y: f1(box[1]), width: f1(box[2]), height: f1(box[3]), class: "engrave", "stroke-dasharray": "4 3" });
-        var ta = el("text", { x: f1(cx), y: f1(box[1] + box[3] / 2 + 4), "text-anchor": "middle", class: "photo-hint" });
-        ta.textContent = o.artwork;
-      }
-    } else if (o.ornament !== "none") {
-      var room = motifBottom - motifTop;
-      var big = !o.name && !o.date;
-      var s = Math.max(8, Math.min(big ? room * 0.8 : room * 0.75, maxW * 0.5, (big ? 90 : 34) * k));
-      var oy = motifTop + room / 2;
-      if (o.ornament === "heart") el("path", { d: heartPath(cx, oy, s), class: "engrave", "stroke-width": 1.6 });
-      if (o.ornament === "star") el("path", { d: starPath(cx, oy, s), class: "engrave", "stroke-width": 1.6 });
-      if (o.ornament === "hearts") {
-        el("path", { d: heartPath(cx - s * 0.28, oy, s * 0.7), class: "engrave", "stroke-width": 1.6 });
-        el("path", { d: heartPath(cx + s * 0.28, oy + s * 0.08, s * 0.7), class: "engrave", "stroke-width": 1.6 });
-      }
+      // name and date share the strip between the window and the front border
+      var strip = wy + ph + 4, room = bottom - strip;
+      if (o.name) words.push(nameBlock(o, Math.min(30, room * (o.date ? 0.62 : 0.9)), 0.8 * W));
+      if (o.date) words.push(dateBlock(o, Math.min(5.5, room * 0.22), 0.9));
+      stack(words, (strip + bottom) / 2, 3);
+      words.forEach(drawLettering);
+      return;
     }
 
-    var ty = o.photoWindow ? motifBottom : bottom - textH;
-    if (o.name) {
-      var n = el("text", { x: f1(cx), y: f1(ty + nameH * 0.85), "text-anchor": "middle", "font-size": f1(nameH), class: "name" });
-      n.textContent = o.name;
-      fitText(n, maxW);
-      ty += nameH * 1.1;
+    if (o.name) words.push(nameBlock(o, Math.min(30, (o.artwork ? 0.24 : 0.6) * H), 0.82 * W));
+    if (o.date) words.push(dateBlock(o, 5.5, 1.1));
+    if (keep) words.forEach(function (b) { shrink(b, Math.min(1, (0.95 * W) / b.w)); });
+    if (o.artwork) {
+      if (keep && words.length) {                              // small cover: the artwork gets at least 58 % of the height
+        var qa = Math.min(1, (0.42 * H) / (tall(words, 0) + gap * words.length + 2));
+        words.forEach(function (b) { shrink(b, qa); }); gap *= qa;
+      }
+      var high = tall(words, gap), above = o.textPosition === "top";
+      var a0 = top, a1 = bottom;                               // the room for the artwork
+      if (words.length) {
+        if (above) a0 = top + high + gap; else a1 = bottom - high - gap;
+        stack(words, above ? top + high / 2 : bottom - high / 2, gap);
+      }
+      var ah = Math.max(4, a1 - a0);
+      if (artworkUrl) {
+        el("image", { href: artworkUrl, x: f1(px(left)), y: f1(py(a0)), width: f1(W * k), height: f1(ah * k), preserveAspectRatio: "xMidYMid meet", style: (o.artworkMode === "photo" ? "filter: grayscale(1) sepia(.5)" : "filter: grayscale(1) sepia(.6) contrast(1.4)") + "; mix-blend-mode: multiply" });
+      } else {
+        el("rect", { x: f1(px(left)), y: f1(py(a0)), width: f1(W * k), height: f1(ah * k), class: "engrave", "stroke-dasharray": "4 3" });
+        var ta = el("text", { x: f1(px(cx)), y: f1(py(a0 + ah / 2) + 4), "text-anchor": "middle", class: "photo-hint" });
+        ta.textContent = o.artwork;
+      }
+    } else {
+      var blocks = words.slice();
+      if (o.ornament !== "none") {                             // alone: a bigger centre piece
+        var big = words.length ? 1 : (Math.min(W, H) * 0.4) / 11;
+        blocks.unshift({ ornament: o.ornament, scale: big, w: 14 * big, h: 11 * big });
+      }
+      var q = keep ? Math.min(1, H / tall(blocks, gap)) : 1;   // small cover: everything a bit smaller
+      if (q < 1) { blocks.forEach(function (b) { shrink(b, q); }); gap *= q; }
+      stack(blocks, words.length ? textCentre(o.textPosition, top, bottom, tall(blocks, gap)) : (top + bottom) / 2, gap);
+      if (blocks[0] && blocks[0].ornament) drawOrnament(blocks[0]);
     }
-    if (o.date) {
-      var dt = el("text", { x: f1(cx), y: f1(ty + dateH + 4 * k), "text-anchor": "middle", "font-size": f1(dateH * 1.35), class: "date" });
-      dt.textContent = o.date;
-      fitText(dt, maxW);
+    words.forEach(drawLettering);
+
+    function drawOrnament(b) {
+      var mx = px(cx), my = py(b.cy), s = b.scale * k, line = { class: "engrave", "stroke-width": f1(Math.max(0.8, 0.9 * Math.min(b.scale, 1.6) * k)) };
+      var add = function (d) { el("path", { d: d, class: line.class, "stroke-width": line["stroke-width"] }); };
+      if (b.ornament === "heart") {
+        add(heartPath(mx, my, 13.5 * s));
+        el("path", { d: heartPath(mx, my, 5.2 * s), class: "engrave-fill" });
+      } else if (b.ornament === "star") {
+        add(starPath(mx, my, 13 * s));
+      } else {
+        add(heartPath(mx - 3.6 * s, my, 12 * s));
+        add(heartPath(mx + 3.6 * s, my + 0.6 * s, 12 * s));
+      }
+    }
+    function drawLettering(b) {
+      var e = el("text", {
+        x: (px(cx - b.w / 2 + b.ink.l * b.size)).toFixed(2), y: (py(b.cy + ((b.ink.a - b.ink.d) / 2) * b.size)).toFixed(2),
+        "font-size": (b.size * k).toFixed(2), "font-weight": b.font[1], "letter-spacing": (b.spacing * k).toFixed(2), class: "lettering"
+      });
+      e.style.fontFamily = b.font[0];
+      e.textContent = b.text;
     }
   }
 
@@ -503,13 +590,25 @@
     return LID_NAMES.lift;
   }
 
+  // A font is only fetched when it is used: draw again once it is in.
+  var fontsAsked = {};
+  function needFont(key) {
+    if (fontsAsked[key] || !document.fonts || !document.fonts.load) return;
+    fontsAsked[key] = true;
+    document.fonts.load(FONTS[key][1] + " 40px " + FONTS[key][0].split(",")[0]).then(function (found) { if (found.length) render(); }, function () {});
+  }
+
   function render() {
     syncControls();
     var c = readConfig();
+    needFont(c.options.font);
     $("preview-3d").hidden = view !== "3d";
     svg.toggleAttribute("hidden", view === "3d");   // an <svg> has no .hidden property
     if (view === "3d") {
-      if (viewer) { viewer.update(c.options); scheduleLidTexture(c); }
+      if (viewer) {
+        viewer.update(Object.assign({ lettering: { name: fontOf(c.options.font, "name"), date: fontOf(c.options.font, "date") } }, c.options));
+        scheduleLidTexture(c);
+      }
     } else {
       while (svg.firstChild) svg.removeChild(svg.firstChild);
       svg.setAttribute("viewBox", "0 0 400 300");
@@ -530,6 +629,17 @@
   }
 
   // ----------------------------------------------------------- events
+
+  // The font choices, each in its own font.
+  Object.keys(FONTS).forEach(function (key) {
+    var label = document.createElement("label"), input = document.createElement("input"), span = document.createElement("span");
+    input.type = "radio"; input.name = "font"; input.value = key; input.checked = key === "standard";
+    span.textContent = FONTS[key][2];
+    span.style.fontFamily = FONTS[key][0];
+    span.style.fontWeight = FONTS[key][1];
+    label.appendChild(input); label.appendChild(span);
+    $("font-choices").appendChild(label);
+  });
 
   form.addEventListener("input", render);
   form.addEventListener("change", render);
@@ -605,11 +715,17 @@
     var src = offSvg.querySelectorAll("*"), dst = clone.querySelectorAll("*");
     for (var i = 0; i < src.length; i++) {
       var cs = getComputedStyle(src[i]);
-      var wood = /\b(wood|prop)/.test(src[i].getAttribute("class") || "");
+      // The lettering is drawn on the canvas below: an SVG drawn as an image cannot use the fonts of the page.
+      var wood = /\b(wood|prop|lettering)/.test(src[i].getAttribute("class") || "");
       dst[i].setAttribute("style", (wood ? "fill:none;stroke:none;" :
         "fill:" + cs.fill + ";stroke:" + cs.stroke + ";stroke-width:" + cs.strokeWidth + ";font-family:" + cs.fontFamily +
         ";letter-spacing:" + cs.letterSpacing + ";") + (src[i].getAttribute("style") || ""));
     }
+    var letters = Array.prototype.map.call(offSvg.querySelectorAll(".lettering"), function (e) {
+      var num = function (a) { return Number(e.getAttribute(a)); };
+      return { text: e.textContent, x: num("x"), y: num("y"), size: num("font-size"), spacing: num("letter-spacing"), weight: e.getAttribute("font-weight"),
+        family: e.style.fontFamily, fill: getComputedStyle(e).fill };
+    });
     var W = 1024, H = Math.round((W * rect.h) / rect.w);
     clone.setAttribute("xmlns", NS);
     clone.setAttribute("viewBox", [rect.x, rect.y, rect.w, rect.h].join(" "));
@@ -622,7 +738,15 @@
       if (token !== textureToken || !viewer) return;
       var cv = document.createElement("canvas");
       cv.width = W; cv.height = H;
-      cv.getContext("2d").drawImage(img, 0, 0, W, H);
+      var g = cv.getContext("2d"), zoom = W / rect.w;
+      g.drawImage(img, 0, 0, W, H);
+      letters.forEach(function (t) {
+        g.fillStyle = t.fill;
+        g.font = t.weight + " " + t.size * zoom + "px " + t.family;
+        var at = (t.x - rect.x) * zoom, base = (t.y - rect.y) * zoom;
+        if (!t.spacing) { g.fillText(t.text, at, base); return; }
+        t.text.split("").forEach(function (ch) { g.fillText(ch, at, base); at += g.measureText(ch).width + t.spacing * zoom; });
+      });
       viewer.setLidCanvas(cv, c.options);
     };
     img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(clone));
@@ -657,7 +781,7 @@
     no3d();
   } else {
     $("tab-3d").hidden = false;
-    import(new URL("assets/js/memory-box-3d.js" + assetVersion, document.baseURI).href)
+    import(new URL("assets/js/box-3d.js" + assetVersion, document.baseURI).href)
       .then(function (mod) {
         viewer = mod.createViewer($("preview-3d"));
         $("preview-3d-loading").hidden = true;

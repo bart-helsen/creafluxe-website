@@ -1,7 +1,7 @@
-// 3D view of the memory box for the configurator, built in the browser with
+// 3D view of the box for the configurator, built in the browser with
 // three.js (assets/vendor/three, loaded through the import map on the page).
 //
-// The shapes follow the generator in product-tools/memory-box (same thickness,
+// The shapes follow the generator in product-tools/box (same thickness,
 // foot, legs, finger joints, lid parts), so the lid mechanism and the feet look
 // like the real thing. It is a picture, not the cut file: the generator stays
 // the source of truth.
@@ -13,7 +13,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "./../vendor/three/OrbitControls.js";
 
-// Same numbers as product-tools/memory-box/generator/config.py
+// Same numbers as product-tools/box/generator/config.py
 const T = 3, FOOT = 8, LEG_W = 26, ARCH_H = 4.5, FINGER_W = 10;
 const THUMB = [34, 9], DIVIDER_DIP = 12;
 const LID_OVERHANG = 4, LID_RADIUS = 6, LID_CLEAR = 0.5, LIP_W = 9;
@@ -21,7 +21,7 @@ const RAIL_IN = 4.5, SLIDE_PLAY = 0.4, SLIDE_PULL = 7;
 const HINGE_INSET = 18, HINGE_KNUCKLE_H = 24, HINGE_PIN_D = 3, HINGE_RING = 3;
 // The book box (clothbook.py, 4 mm basswood): flat covers and a flat spine, joined by one strip of cloth. The covers stick
 // out `square` past the pages; the gap between the front cover and the spine is the hinge; the trim lies over the edge of
-// the cloth. Same numbers as BOOK in configurator-memory-box.js and generator/config.py (CLOTH_*, HINGE_GAP, CLASP_*).
+// the cloth. Same numbers as BOOK in configurator-box.js and generator/config.py (CLOTH_*, HINGE_GAP, CLASP_*).
 const BOOK = { t: 4, square: 4, gap: 3, lap: 30, under: 20, trim: 12, corner: 2, cloth: 0.9, button: [10, 17], fromEdge: 26,
   cord: 2.5, holes: 14, holeUp: 8, strapW: 16, strapT: 2, strapTail: 14 };
 
@@ -30,7 +30,7 @@ const BG = 0xf5f2ef;
 // The box is always built in one base layout: the sliding lid opens to the front (+z), the hinge sits at the
 // back (-z). Any other side is that same box turned about the vertical axis by quarter turns (counter-clockwise
 // seen from above), with the inside width and depth swapped for left / right. Same scheme as the generator
-// (memorybox.py: SLIDE_TURNS, HINGE_TURNS, base_dividers).
+// (box.py: SLIDE_TURNS, HINGE_TURNS, base_dividers).
 const SLIDE_TURNS = { front: 0, right: 1, back: 2, left: 3 };
 const HINGE_TURNS = { back: 0, left: 1, front: 2, right: 3 };
 
@@ -133,26 +133,34 @@ function spineCanvas(L, H, o) {
   g.fillStyle = "rgba(214,212,204,.85)";         // dark cotton turns light where the laser touches it
   if (!o.name) return c;
   for (const u of [14, 17, L - 17, L - 14]) g.fillRect((u - 0.5) * s, 5 * s, 1 * s, (H - 10) * s);
-  g.textAlign = "center";
-  g.textBaseline = "middle";
-  const script = '"Edwardian Script ITC", "Snell Roundhand", "Segoe Script", "Brush Script MT", cursive';
+  const { name: nameFont, date: dateFont } = o.lettering;      // [css font-family, weight], see FONTS in configurator-box.js
+  const at = (font, size) => `${font[1]} ${size}px ${font[0]}`;
+  // a text with its ink centred on u (mm along the spine), at most h high and w wide (mm); returns its width
+  const put = (str, font, u, h, w, ref) => {
+    g.font = at(font, 100);
+    const m = g.measureText(str), wide = (m.actualBoundingBoxLeft + m.actualBoundingBoxRight) / 100;
+    const high = ref ? g.measureText(ref).actualBoundingBoxAscent / 100 : (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent) / 100;
+    const size = Math.min(h / high, w / wide);
+    if (u !== null) {
+      g.font = at(font, size * s);
+      const y = H / 2 + ((m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 200) * size;
+      g.fillText(str, (u - (wide * size) / 2 + (m.actualBoundingBoxLeft / 100) * size) * s, y * s);
+    }
+    return wide * size;
+  };
   let w = 0.62 * L;
   if (o.date) {
-    g.font = `600 ${9 * s}px Garamond, Georgia, serif`;
-    const half = g.measureText(o.date).width / s / 2, u = Math.min(L - 36, L - 22 - half);
+    const ref = o.font === "montecarlo" || o.font === "satisfy" ? "0" : "H";
+    const half = put(o.date, dateFont, null, 6.5, 1e9, ref) / 2, u = Math.min(L - 36, L - 22 - half);
     const room = 2 * (u - half - 8 - L / 2);
     if (room > 0.4 * L) {
       w = Math.min(w, room);
-      g.fillText(o.date, u * s, (H / 2) * s);
+      put(o.date, dateFont, u, 6.5, 1e9, ref);
       const sign = { heart: "\u2665", hearts: "\u2665", star: "\u2605" }[o.ornament];
-      if (sign) { g.font = `${10 * s}px Georgia, serif`; g.fillText(sign, (L - u) * s, (H / 2) * s); }
+      if (sign) put(sign, ["Georgia, serif", 400], L - u, 7.5, 1e9);
     }
   }
-  let size = Math.min(22, H - 14) * s;
-  g.font = `600 ${size}px ${script}`;
-  const tw = g.measureText(o.name).width;
-  if (tw > w * s) { size *= (w * s) / tw; g.font = `600 ${size}px ${script}`; }
-  g.fillText(o.name, c.width / 2, c.height / 2);
+  put(o.name, nameFont, L / 2, Math.min(22, H - 14), w);
   return c;
 }
 

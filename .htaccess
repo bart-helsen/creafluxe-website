@@ -1,0 +1,4 @@
+# The box page was called herinneringsdoos.html until December 2026.
+<IfModule mod_alias.c>
+  RedirectMatch 301 ^(.*)/herinneringsdoos\.html$ $1/doos.html
+</IfModule>
