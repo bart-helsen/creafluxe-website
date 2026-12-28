@@ -9,8 +9,10 @@ Korte homepage die doorverwijst, en per taak een eigen pagina:
 | Pagina | Wat |
 | --- | --- |
 | `index.html` | Home: hero met snijplan-animatie, drie vertrekpunten, werkwijze, technieken, een realisatie, over mij |
-| `atelier.html` | Eigen idee: uitleg, offerteformulier met upload en optionele levering, veelgestelde vragen |
-| `webshop.html` | Bestaande producten personaliseren (tekst, eigen bestand, aantal) en de drie samenstellers |
+| `realisaties.html` | Wat al gemaakt is, met per stuk een knop "Zoiets voor mij" die de aanvraag start |
+| `atelier.html` | Eigen idee: uitleg, offerteaanvraag in vijf stappen met samenvatting, veelgestelde vragen |
+| `samenstellen.html` | Overzicht van de drie samenstellers |
+| `webshop.html` | **Verborgen** (geen links, `noindex`): bestaande producten personaliseren. Zie "Webshop terug aanzetten" |
 | `doos.html` | Samensteller doos (2D + 3D voorbeeld) |
 | `organizer-wand.html` | Samensteller organizer-wand: grootte van de wand, maten en aantal bakjes, live indeling |
 | `ladeverdeler.html` | Samensteller ladeverdeler: maat van de lade en wat erin moet, automatische indeling die de klant zelf aanpast |
@@ -34,6 +36,8 @@ Dat script (gewone Python 3, geen pakketten) zet rond elke pagina dezelfde kop, 
 | --- | --- |
 | `assets/css/style.css` | Alle opmaak, volgens het Creafluxe design system (inhoudstafel bovenaan het bestand) |
 | `assets/js/main.js` | Menu, animaties bij het scrollen, uploadvakken, versturen van de formulieren |
+| `assets/js/aanvraag.js` | Atelier: verdeelt het formulier in vijf stappen, met samenvatting |
+| `assets/data/realisaties.json` | De realisaties: pagina, startpagina en keuze in het formulier |
 | `assets/js/webshop.js` | Toont de producten, filter, productvenster met personalisatie |
 | `assets/data/producten.json` | Producten van de webshop die nog niet in de Catalogus van de admin-app staan |
 | `php/producten.php`, `php/producten-common.php`, `php/product-foto.php` | Producten uit de Catalogus van de admin-app (met prijs, opties en foto) plus `producten.json`, met cache |
@@ -61,10 +65,21 @@ Leest de admin-app de mailbox offerte@ uit, laat `intake_key` dan leeg. Anders k
 
 Soorten aanvragen (`kind` in `aanvraag.json`): `atelier`, `webshop`, `box`, `organizing-wall`, `drawer-organizer`.
 
+- **Atelier**: vijf stappen (idee, maat, ontwerp, timing, versturen). `details` in `aanvraag.json` bevat `start` (soort vraag), `example` (gekozen realisatie), `size`, `quantity`, `personalText`, `neededBy` en `budget`. Zo zie je later welke stukken vaak gevraagd worden. De keuzelijsten staan in `src/pages/atelier.html` en in `START_LABELS` / `BUDGET_LABELS` (`php/aanvraag.php`): pas ze op beide plaatsen aan. Zonder JavaScript staan de stappen onder elkaar.
 - **Webshop**: geen winkelmandje en geen online betaling. De klant stuurt een bestelling door; jij bevestigt met prijs, voorbeeld en betaalgegevens.
 - **Organizer-wand**: de mail bevat `organizer-wand-config.py.txt` met `WALL_W`, `WALL_H`, `BOXES` en `LAYOUT`, klaar om in `product-tools/organizing-wall/generator/config.py` te plakken. De admin-app kent dit product nog niet (strikt schema), dus naar de intake gaat enkel de beschrijving in tekst.
 - **Ladeverdeler**: de mail bevat `lade-<klant>.json`, klaar voor `python generate.py --config lade-<klant>.json` in `product-tools/drawer-organizer/generator`. Je kunt het bestand ook openen op de pagina daar om de indeling nog aan te passen. Maten, grenzen en materialen staan in `assets/js/drawer/settings.js`; PHP leest hetzelfde bestand. Ook dit product gaat enkel als tekst naar de intake.
 - **Doos**: `configuratie-doos.json` in de mail, `configuration` naar de intake. Model `style`: `classic` of `book`. Het boek heeft geen `lid` en `feet`, `lidSide` is de kant van de rug en `lock` de sluiting (`elastic`, `strap` of `none`; standaard het elastiek). Het boek heeft houten kaften en een rug van stof als scharnier (`clothbook.py` van de generator). De maten in `BOOK` (JavaScript, 2D en 3D) volgen zijn `config.py`; het riempje vraagt minstens 150 mm van rug tot voorrand (`STRAP_MIN` / `BOX_STRAP_MIN`). `textPosition` (`top`, `middle`, `bottom`) is de plaats van naam en datum, `font` het lettertype: dezelfde lijst staat in `FONTS` (`configurator-box.js`), `BOX_FONTS` (`php/box.php`), `decor.py` van de generator en de admin-app. De bestanden staan in `assets/fonts` (vrij te gebruiken, licenties erbij). Het oude adres `herinneringsdoos.html` verwijst door naar `doos.html` (`.htaccess`).
+
+## Realisaties
+
+Alles staat in `assets/data/realisaties.json`; draai daarna `python tools/build.py`. Per stuk: `id`, `name`, `tag`, `text`, `material`, `image` (960 × 720), `alt`, en optioneel `price` (toont "Vanaf € … per stuk"), `link` (extra link) en `home` (ook op de startpagina). Met `"show": false` verdwijnt een stuk van de site en uit het formulier. De heupfles met leeuw en de kaarthouder met zeilschip staan zo klaar tot de licentie van de tekeningen nagekeken is.
+
+`atelier.html?zoals=<id>#aanvraag` opent de aanvraag met dat stuk al gekozen.
+
+## Webshop terug aanzetten
+
+De webshop blijft werken op `webshop.html`, maar er wijst niets naartoe. Terug aanzetten: haal in `tools/build.py` het `#` weg voor de regel van de webshop in `NAV` en zet de link in de footer, verwijder de regel `head: … noindex` in `src/pages/webshop.html` en draai `python tools/build.py`.
 
 ## Producten van de webshop
 

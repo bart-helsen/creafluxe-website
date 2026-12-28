@@ -2,6 +2,7 @@
 title: Atelier · Vraag een offerte · Creafluxe
 description: Kom met je idee, schets of afgewerkt ontwerp. Laad je bestanden op en vraag een gratis, vrijblijvende offerte voor lasersnijden of graveren op maat.
 nav: atelier
+scripts: assets/js/aanvraag.js
 -->
   <main id="main">
     <section class="page-head">
@@ -11,7 +12,7 @@ nav: atelier
         <p class="lead">Of je nu een vaag idee hebt of een afgewerkt bestand: in het atelier maken we er samen iets van. Je krijgt eerst een voorstel met een richtprijs. Pas als je akkoord gaat, start ik.</p>
         <div class="btn-row">
           <a class="btn" href="#aanvraag">Vraag een offerte</a>
-          <a class="btn btn-ghost" href="ontwerpgids.html">Hoe maak ik een bestand?</a>
+          <a class="btn btn-ghost" href="realisaties.html">Bekijk voorbeelden</a>
         </div>
       </div>
     </section>
@@ -48,8 +49,8 @@ nav: atelier
       <div class="container split">
         <div class="split-aside">
           <p class="eyebrow">Offerte</p>
-          <h2>Vertel me wat je in gedachten hebt</h2>
-          <p>De eerste offerte is gratis en vrijblijvend. Je krijgt een duidelijk overzicht van de mogelijkheden met een richtprijs. Is er extra tekenwerk nodig, dan spreken we die prijs vooraf af.</p>
+          <h2>In vijf korte stappen naar een duidelijke aanvraag</h2>
+          <p>Vul in wat je al weet, de rest zoeken we samen uit. De eerste offerte is gratis en vrijblijvend. Je krijgt een duidelijk overzicht van de mogelijkheden met een richtprijs. Is er extra tekenwerk nodig, dan spreken we die prijs vooraf af.</p>
           <ul class="checklist">
             <li>Antwoord binnen twee werkdagen</li>
             <li>Een schets of foto volstaat, een afgewerkt bestand geeft de scherpste prijs</li>
@@ -58,96 +59,186 @@ nav: atelier
           <p class="muted">Liever mailen? <a href="mailto:offerte@creafluxe.be">offerte@creafluxe.be</a></p>
         </div>
 
-        <form class="form form-panel" action="php/aanvraag.php" method="post" enctype="multipart/form-data" novalidate data-request-form>
+        <div class="wizard-wrap">
+        <form class="form form-panel wizard" action="php/aanvraag.php" method="post" enctype="multipart/form-data" novalidate data-request-form data-wizard>
           <input type="hidden" name="kind" value="atelier">
-          <div class="field-row">
-            <div class="field">
-              <label for="f-name">Naam</label>
-              <input id="f-name" name="name" type="text" autocomplete="name" required maxlength="120">
-            </div>
-            <div class="field">
-              <label for="f-email">E-mail</label>
-              <input id="f-email" name="email" type="email" autocomplete="email" required maxlength="200">
-            </div>
+
+          <!-- Filled by assets/js/aanvraag.js. Without JavaScript the steps below simply follow each other. -->
+          <div class="wizard-progress" hidden>
+            <p class="wizard-count" aria-live="polite"></p>
+            <ol class="wizard-nav"></ol>
           </div>
-          <div class="field-row">
+
+          <fieldset class="wizard-step" data-step="Idee">
+            <legend tabindex="-1">Wat zoek je?</legend>
+            <div class="field">
+              <div class="choice-grid" id="q-start">
+                <label class="choice"><input type="radio" name="start" value="like"><span><strong>Iets zoals een realisatie</strong><small>Ik zag een stuk dat ik mooi vind</small></span></label>
+                <label class="choice"><input type="radio" name="start" value="gift"><span><strong>Een cadeau</strong><small>Met een naam, datum of tekening</small></span></label>
+                <label class="choice"><input type="radio" name="start" value="business"><span><strong>Voor mijn zaak of vereniging</strong><small>Een logo, een reeks of een bord</small></span></label>
+                <label class="choice"><input type="radio" name="start" value="fit"><span><strong>Iets dat ergens in moet passen</strong><small>Een onderdeel, verdeler of houder</small></span></label>
+                <label class="choice"><input type="radio" name="start" value="design"><span><strong>Mijn eigen ontwerp</strong><small>Ik heb al een bestand of tekening</small></span></label>
+                <label class="choice"><input type="radio" name="start" value="unsure"><span><strong>Ik weet het nog niet goed</strong><small>Ik denk graag samen verder</small></span></label>
+              </div>
+            </div>
+            <div class="field" data-when="like">
+              <p class="field-label" id="q-example-label">Welk stuk is je vertrekpunt?</p>
+              <div class="pick-grid" role="radiogroup" aria-labelledby="q-example-label" id="q-example">
+{{realisaties-keuze}}
+              </div>
+            </div>
+            <p class="hint" data-when="fit" data-js-only hidden>Zoek je een doos, een organizer-wand of een ladeverdeler? Die kun je ook <a href="samenstellen.html">zelf samenstellen</a>, met live voorbeeld.</p>
+            <p class="hint" data-when="design" data-js-only hidden>Je bestand voeg je toe in stap 3. In de <a href="ontwerpgids.html">ontwerpgids</a> lees je welke bestanden het best werken.</p>
+            <div class="field">
+              <label for="f-brief">Vertel er iets meer over</label>
+              <textarea id="f-brief" name="brief" rows="4" required maxlength="4000" placeholder="Wat moet het worden, voor wie is het en waarvoor dient het?"></textarea>
+            </div>
+          </fieldset>
+
+          <fieldset class="wizard-step" data-step="Maat">
+            <legend tabindex="-1">Hoe groot, hoeveel en in welk materiaal?</legend>
+            <p class="hint">Weet je iets nog niet? Laat het open, dan doe ik een voorstel.</p>
+            <div class="field-row">
+              <div class="field">
+                <label for="f-size">Afmetingen <span class="optional">(optioneel)</span></label>
+                <input id="f-size" name="size" type="text" maxlength="160" placeholder="bv. ongeveer 20 × 10 × 5 cm">
+              </div>
+              <div class="field">
+                <label for="f-quantity">Aantal stuks</label>
+                <input id="f-quantity" name="quantity" type="number" inputmode="numeric" min="1" max="10000" step="1" value="1">
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="f-material">Materiaal <span class="optional">(optioneel)</span></label>
+                <input id="f-material" name="material" type="text" list="material-options" maxlength="120" placeholder="Laat leeg voor advies">
+                <datalist id="material-options">
+                  <option value="Hout"><option value="Multiplex"><option value="MDF"><option value="Acryl"><option value="Leder"><option value="Karton"><option value="Glas"><option value="Leisteen"><option value="Gecoat metaal">
+                </datalist>
+                <p class="hint">Twijfel je? Bekijk de <a href="materialen.html" target="_blank" rel="noopener">echte stalen<span class="sr-only"> (opent in een nieuw tabblad)</span></a>.</p>
+              </div>
+              <div class="field">
+                <label for="f-technique">Snijden of graveren?</label>
+                <select id="f-technique" name="technique">
+                  <option value="Weet ik nog niet">Weet ik nog niet</option>
+                  <option value="Snijden">Snijden</option>
+                  <option value="Graveren">Graveren</option>
+                  <option value="Snijden en graveren">Snijden en graveren</option>
+                </select>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="wizard-step" data-step="Ontwerp">
+            <legend tabindex="-1">Wat moet erop komen?</legend>
+            <div class="field">
+              <label for="f-text">Tekst <span class="optional">(optioneel)</span></label>
+              <textarea id="f-text" name="personal_text" rows="2" maxlength="300" placeholder="bv. een naam, een datum of een korte boodschap"></textarea>
+              <p class="hint">Schrijf de tekst precies zoals hij erop moet komen, met hoofdletters en leestekens.</p>
+            </div>
+            <div class="field">
+              <label for="f-files">Ontwerp, schets, logo of foto <span class="optional">(optioneel)</span></label>
+              <div class="dropzone">
+                <span class="dropzone-title">Sleep je bestanden hierheen of kies ze</span>
+                <input id="f-files" name="files[]" type="file" multiple data-max-files="5" accept=".jpg,.jpeg,.png,.pdf,.svg,.dxf,.dwg,.ai,.eps,image/*,application/pdf">
+                <ul class="file-list" aria-live="polite"></ul>
+              </div>
+              <p class="hint">Maximaal 5 bestanden van elk 10 MB: SVG, DXF, DWG, AI, EPS, PDF, JPG of PNG. Een foto van een schets op papier is ook goed.</p>
+            </div>
+          </fieldset>
+
+          <fieldset class="wizard-step" data-step="Timing">
+            <legend tabindex="-1">Tegen wanneer, en met welk budget?</legend>
+            <div class="field">
+              <label for="f-needed">Nodig tegen <span class="optional">(optioneel)</span></label>
+              <input id="f-needed" name="needed_by" type="date">
+              <p class="hint">Voor een verjaardag of een feest? Vul die datum in, dan zeg ik eerlijk of het lukt.</p>
+            </div>
+            <div class="field">
+              <label for="f-budget">Budget in totaal <span class="optional">(optioneel)</span></label>
+              <select id="f-budget" name="budget">
+                <option value="">Weet ik nog niet</option>
+                <option value="0-25">Tot € 25</option>
+                <option value="25-50">€ 25 tot € 50</option>
+                <option value="50-100">€ 50 tot € 100</option>
+                <option value="100-250">€ 100 tot € 250</option>
+                <option value="250+">Meer dan € 250</option>
+              </select>
+              <p class="hint">Zo stel ik meteen iets voor dat past. Je zit nergens aan vast.</p>
+            </div>
+          </fieldset>
+
+          <fieldset class="wizard-step" data-step="Versturen">
+            <legend tabindex="-1">Kijk na en verstuur</legend>
+            <div class="wizard-summary" hidden></div>
+            <div class="field-row">
+              <div class="field">
+                <label for="f-name">Naam</label>
+                <input id="f-name" name="name" type="text" autocomplete="name" required maxlength="120">
+              </div>
+              <div class="field">
+                <label for="f-email">E-mail</label>
+                <input id="f-email" name="email" type="email" autocomplete="email" required maxlength="200">
+              </div>
+            </div>
             <div class="field">
               <label for="f-phone">Telefoon <span class="optional">(optioneel)</span></label>
               <input id="f-phone" name="phone" type="tel" autocomplete="tel" maxlength="40">
             </div>
-            <div class="field">
-              <label for="f-technique">Wat wil je laten doen?</label>
-              <select id="f-technique" name="technique">
-                <option value="Weet ik nog niet">Weet ik nog niet</option>
-                <option value="Snijden">Snijden</option>
-                <option value="Graveren">Graveren</option>
-                <option value="Snijden en graveren">Snijden en graveren</option>
-              </select>
+            <div class="field check">
+              <input id="f-delivery" name="delivery" type="checkbox" value="1">
+              <label for="f-delivery">Ik wil het laten leveren. <span class="optional">De leveringskost staat in de offerte.</span></label>
             </div>
-          </div>
-          <div class="field">
-            <label for="f-material">Materiaal <span class="optional">(optioneel)</span></label>
-            <input id="f-material" name="material" type="text" list="material-options" maxlength="120" placeholder="bv. berken multiplex, acryl, leder">
-            <datalist id="material-options">
-              <option value="Hout"><option value="Multiplex"><option value="MDF"><option value="Acryl"><option value="Leder"><option value="Karton"><option value="Glas"><option value="Leisteen"><option value="Gecoat metaal">
-            </datalist>
-            <p class="hint">Geen idee? Kijk bij de <a href="materialen.html">materialen</a> of laat het open, dan adviseer ik.</p>
-          </div>
-          <div class="field">
-            <label for="f-brief">Beschrijf je idee</label>
-            <textarea id="f-brief" name="brief" rows="5" required maxlength="4000" placeholder="Wat wil je maken, voor wie, welke afmetingen ongeveer, hoeveel stuks en tegen wanneer?"></textarea>
-          </div>
-          <div class="field">
-            <label for="f-files">Ontwerp, schets of foto <span class="optional">(optioneel)</span></label>
-            <div class="dropzone">
-              <span class="dropzone-title">Sleep je bestanden hierheen of kies ze</span>
-              <input id="f-files" name="files[]" type="file" multiple data-max-files="5" accept=".jpg,.jpeg,.png,.pdf,.svg,.dxf,.dwg,.ai,.eps,image/*,application/pdf">
-              <ul class="file-list" aria-live="polite"></ul>
-            </div>
-            <p class="hint">Maximaal 5 bestanden van elk 10 MB: SVG, DXF, DWG, AI, EPS, PDF, JPG of PNG.</p>
-          </div>
-
-          <div class="field check">
-            <input id="f-delivery" name="delivery" type="checkbox" value="1">
-            <label for="f-delivery">Ik wil het laten leveren. <span class="optional">De leveringskost staat in de offerte.</span></label>
-          </div>
-          <div id="delivery-address" class="form" hidden>
-            <div class="field">
-              <label for="f-street">Straat en huisnummer</label>
-              <input id="f-street" name="street" type="text" autocomplete="street-address" maxlength="160">
-            </div>
-            <div class="field-row field-row-3">
+            <div id="delivery-address" class="form" hidden>
               <div class="field">
-                <label for="f-postcode">Postcode</label>
-                <input id="f-postcode" name="postcode" type="text" autocomplete="postal-code" maxlength="12">
+                <label for="f-street">Straat en huisnummer</label>
+                <input id="f-street" name="street" type="text" autocomplete="street-address" maxlength="160">
+              </div>
+              <div class="field-row field-row-3">
+                <div class="field">
+                  <label for="f-postcode">Postcode</label>
+                  <input id="f-postcode" name="postcode" type="text" autocomplete="postal-code" maxlength="12">
+                </div>
+                <div class="field">
+                  <label for="f-city">Gemeente</label>
+                  <input id="f-city" name="city" type="text" autocomplete="address-level2" maxlength="80">
+                </div>
+                <div class="field">
+                  <label for="f-country">Land</label>
+                  <input id="f-country" name="country" type="text" autocomplete="country-name" maxlength="60" value="België">
+                </div>
               </div>
               <div class="field">
-                <label for="f-city">Gemeente</label>
-                <input id="f-city" name="city" type="text" autocomplete="address-level2" maxlength="80">
-              </div>
-              <div class="field">
-                <label for="f-country">Land</label>
-                <input id="f-country" name="country" type="text" autocomplete="country-name" maxlength="60" value="België">
+                <label for="f-delivery-notes">Opmerking bij de levering <span class="optional">(optioneel)</span></label>
+                <input id="f-delivery-notes" name="delivery_notes" type="text" maxlength="300">
               </div>
             </div>
-            <div class="field">
-              <label for="f-delivery-notes">Opmerking bij de levering <span class="optional">(optioneel)</span></label>
-              <input id="f-delivery-notes" name="delivery_notes" type="text" maxlength="300">
-            </div>
-          </div>
 
 {{> form-common}}
 
-          <div class="field check">
-            <input id="f-privacy" name="privacy" type="checkbox" value="1" required>
-            <label for="f-privacy">Ik ga akkoord dat Creafluxe mijn gegevens gebruikt om deze aanvraag te beantwoorden. Lees de <a href="privacy.html">privacyverklaring</a>.</label>
-          </div>
+            <div class="field check">
+              <input id="f-privacy" name="privacy" type="checkbox" value="1" required>
+              <label for="f-privacy">Ik ga akkoord dat Creafluxe mijn gegevens gebruikt om deze aanvraag te beantwoorden. Lees de <a href="privacy.html">privacyverklaring</a>.</label>
+            </div>
+          </fieldset>
 
           <div class="form-actions">
+            <button class="btn btn-ghost" type="button" data-wizard-back hidden>Vorige</button>
+            <button class="btn" type="button" data-wizard-next hidden>Volgende</button>
             <button class="btn" type="submit">Vraag offerte aan</button>
             <p class="form-status" role="status" aria-live="polite"></p>
           </div>
         </form>
+        <div class="form-panel wizard-done" hidden>
+          <p class="eyebrow">Verstuurd</p>
+          <h3 tabindex="-1">Bedankt, ik heb je aanvraag goed ontvangen.</h3>
+          <p>Je krijgt zo dadelijk een bevestiging per e-mail, met alles wat je invulde. Binnen twee werkdagen hoor je van me met een voorstel en een prijs.</p>
+          <div class="btn-row">
+            <a class="btn" href="realisaties.html">Bekijk de realisaties</a>
+            <button class="btn btn-ghost" type="button" data-wizard-again>Nog een aanvraag</button>
+          </div>
+        </div>
+        </div>
       </div>
     </section>
 
@@ -166,6 +257,10 @@ nav: atelier
           <details>
             <summary>Wat kost een offerte?</summary>
             <p>Niets. De eerste offerte met richtprijs is gratis en vrijblijvend. Vraagt je ontwerp extra uitwerking, dan spreken we die prijs af voor ik eraan begin.</p>
+          </details>
+          <details>
+            <summary>Kan ik iets bestellen uit de realisaties?</summary>
+            <p>Ja, als vertrekpunt. Ik heb geen voorraad: elk stuk maak ik op bestelling, met jouw naam, maat of tekening. Klik bij een <a href="realisaties.html">realisatie</a> op “Zoiets voor mij”.</p>
           </details>
           <details>
             <summary>Kan ik één stuk laten maken?</summary>

@@ -112,9 +112,9 @@
       statusEl.className = "form-status" + (kind ? " is-" + kind : "");
     }
 
-    function clearErrors() {
-      form.querySelectorAll(".has-error").forEach(function (f) { f.classList.remove("has-error"); });
-      form.querySelectorAll(".field-error").forEach(function (m) { m.remove(); });
+    function clearErrors(root) {
+      root.querySelectorAll(".has-error").forEach(function (f) { f.classList.remove("has-error"); });
+      root.querySelectorAll(".field-error").forEach(function (m) { m.remove(); });
     }
 
     function markError(input, message) {
@@ -129,12 +129,19 @@
       input.setAttribute("aria-describedby", msg.id);
     }
 
-    function validate() {
-      clearErrors();
+    // scope: check only the fields inside this element (one step of the atelier form).
+    function validate(scope) {
+      clearErrors(scope || form);
       var firstBad = null;
-      function bad(input, message) { markError(input, message); firstBad = firstBad || input; }
+      function bad(input, message) {
+        if (scope && !scope.contains(input)) return;
+        markError(input, message);
+        firstBad = firstBad || input;
+      }
       var el = form.elements;
 
+      // Extra rules of one form (aanvraag.js).
+      if (form.extraRules) form.extraRules(bad);
       if (el.name && !el.name.value.trim()) bad(el.name, "Vul je naam in.");
       if (el.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.email.value.trim())) {
         bad(el.email, "Vul een geldig e-mailadres in, bv. naam@voorbeeld.be.");
@@ -163,9 +170,14 @@
       });
       if (el.privacy && !el.privacy.checked) bad(el.privacy, "Vink aan dat je akkoord gaat.");
 
-      if (firstBad) firstBad.focus();
+      if (firstBad) {
+        // Lets a form with steps show the right step before the field gets the focus.
+        form.dispatchEvent(new CustomEvent("request:invalid", { detail: { field: firstBad } }));
+        firstBad.focus();
+      }
       return !firstBad;
     }
+    form.validateRequest = validate;
 
     form.addEventListener("submit", function (e) {
       e.preventDefault();

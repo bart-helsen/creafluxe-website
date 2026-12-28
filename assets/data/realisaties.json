@@ -1,0 +1,110 @@
+{
+  "realisaties": [
+    {
+      "id": "boekdoos",
+      "name": "Boekdoos met stoffen rug",
+      "tag": "Cadeau",
+      "text": "Een doos in de vorm van een boek, om een reeks tijdschriften in te bewaren. De titel staat op het deksel en op de rug in denim, en een elastiek rond een houten knoop houdt ze dicht.",
+      "material": "Lindehout 4 mm en denim",
+      "image": "assets/img/realisaties/boekdoos-tijdschriften.jpg",
+      "alt": "Houten boekdoos met een rug in donkerblauwe denim, een gegraveerde bladerrand en de titel Mijn MOR Magazines",
+      "link": { "href": "doos.html", "label": "Of stel zelf een doos samen" },
+      "home": true,
+      "show": true
+    },
+    {
+      "id": "sleutelhangers-leer",
+      "name": "Leren sleutelhangers, per twee",
+      "tag": "Cadeau",
+      "text": "Twee sleutelhangers die bij elkaar horen: 1/2 en 2/2. Een naam, een datum of een kleine tekening kan ook.",
+      "material": "Leder, 3 cm rond",
+      "price": 9.95,
+      "image": "assets/img/realisaties/sleutelhangers-leer.jpg",
+      "alt": "Twee ronde leren sleutelhangers met geel stiksel, gegraveerd met 1/2 en 2/2",
+      "home": true,
+      "show": true
+    },
+    {
+      "id": "sleutelhangers-speelplein",
+      "name": "Sleutelhangers voor Speelplein Galbergen",
+      "tag": "Vereniging",
+      "text": "Een reeks van twaalf houten sleutelhangers met het logo en de mascotte van het speelplein.",
+      "material": "Hout",
+      "image": "assets/img/realisaties/sleutelhangers-speelplein.jpg",
+      "alt": "Een stapel houten sleutelhangers met het logo en de mascotte van Speelplein Galbergen",
+      "home": true,
+      "show": true
+    },
+    {
+      "id": "tuttenkoord",
+      "name": "Tuttenkoord met naam",
+      "tag": "Geboorte",
+      "text": "Een naam en een klein rendier, gegraveerd in de houten clip van een bestaand tuttenkoord.",
+      "material": "Beukenhout",
+      "image": "assets/img/realisaties/tuttenkoord-naam.jpg",
+      "alt": "Houten clip van een tuttenkoord met de naam Ida en een klein rendier",
+      "home": true,
+      "show": true
+    },
+    {
+      "id": "project-you",
+      "name": "Project You aan de gevel",
+      "tag": "Bedrijf",
+      "text": "Een wandlogo uit vier platen, met verborgen ophangpunten aan de achterkant.",
+      "material": "Vier platen van 5 en 8 mm",
+      "image": "assets/img/realisaties/project-you.jpg",
+      "alt": "Het wandlogo van Project You in geel en zwart op de gevel boven de ingang",
+      "show": true
+    },
+    {
+      "id": "verfpotstandaard",
+      "name": "Verfpotstandaard als bouwpakket",
+      "tag": "Op maat",
+      "text": "Van een 3D-model van de klant naar 46 onderdelen in MDF die zonder schroeven in elkaar passen.",
+      "material": "MDF 3 mm",
+      "image": "assets/img/realisaties/verfpotstandaard.jpg",
+      "alt": "Links het 3D-model van een verfpotstandaard, rechts dezelfde standaard in gesneden MDF",
+      "show": true
+    },
+    {
+      "id": "visitekaartjes-metaal",
+      "name": "Metalen visitekaartjes",
+      "tag": "Bedrijf",
+      "text": "Dunne kaartjes met een gegraveerd logo en je gegevens, in verschillende kleuren.",
+      "material": "Gecoat aluminium 0,2 mm",
+      "image": "assets/img/realisaties/visitekaartjes-metaal.jpg",
+      "alt": "Vier metalen visitekaartjes van Creafluxe in zwart, roze, blauw en goud",
+      "show": true
+    },
+    {
+      "id": "tapasplank",
+      "name": "Tapasplanken voor Speelplein Galbergen",
+      "tag": "Vereniging",
+      "text": "Houten planken met het logo en de mascotte. Welke plank het voor jou wordt, kiezen we samen: niet elk hout graveert even mooi.",
+      "material": "Acacia",
+      "image": "assets/img/realisaties/tapasplank-speelplein.jpg",
+      "alt": "Tapasplank in acaciahout met het logo en de mascotte van Speelplein Galbergen",
+      "show": true
+    },
+    {
+      "id": "heupfles-leeuw",
+      "name": "Heupfles met leeuw",
+      "tag": "Cadeau",
+      "text": "Een tekening vol detail, gegraveerd in de zwarte coating van een heupfles.",
+      "material": "Gecoat staal",
+      "image": "assets/img/realisaties/heupfles-leeuw.jpg",
+      "alt": "Zwarte heupfles met een gegraveerde leeuwenkop",
+      "show": false
+    },
+    {
+      "id": "kaarthouder-schip",
+      "name": "Kaarthouder met zeilschip",
+      "tag": "Cadeau",
+      "text": "Een zeilschip, gegraveerd in een zwarte kaarthouder.",
+      "material": "Aluminium",
+      "image": "assets/img/realisaties/kaarthouder-schip.jpg",
+      "alt": "Zwarte kaarthouder met een gegraveerd zeilschip",
+      "show": false
+    }
+  ]
+}
