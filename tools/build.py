@@ -37,7 +37,7 @@ VERSION = "19"   # raise when CSS or JS changes, so browsers fetch the new files
 # Company details in the footer (required on a Belgian business site). An empty value is left out.
 COMPANY = {
     "name": "Bart Helsen",
-    "address": "",                        # street and number, postcode and town
+    "address": "Langestraat 13 bus 1/1, 2235 Houtvenne",
     "phone": "+32 494 26 25 78",
     "number": "BE 1032.413.758",          # enterprise and VAT number
 }
