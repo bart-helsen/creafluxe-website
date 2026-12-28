@@ -1,6 +1,7 @@
 <?php
 // Handler for every request form on the site:
-//   - Atelier (atelier.html): an idea, with files and an optional delivery address.
+//   - Atelier (atelier.html): an idea in five steps (what, size, design, timing, contact),
+//     with files, an optional realisation as example and an optional delivery address.
 //   - Webshop (webshop.html): an existing product with the customer's text and file.
 //   - Configurators (doos.html, organizer-wand.html, ladeverdeler.html): "product" and a
 //     "configuration" JSON; see box.php, organizing-wall.php and drawer-organizer.php.
@@ -39,6 +40,22 @@ $config = is_file($configFile) ? require $configFile : [
 const MAX_FILES = 5;
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 const ALLOWED_EXT = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'heic', 'pdf', 'svg', 'dxf', 'dwg', 'ai', 'eps'];
+// Choices of the atelier form (src/pages/atelier.html); the keys are what the form sends.
+const START_LABELS = [
+    'like' => 'Iets zoals een realisatie',
+    'gift' => 'Een cadeau',
+    'business' => 'Voor mijn zaak of vereniging',
+    'fit' => 'Iets dat ergens in moet passen',
+    'design' => 'Mijn eigen ontwerp',
+    'unsure' => 'Ik weet het nog niet goed',
+];
+const BUDGET_LABELS = [
+    '0-25' => 'tot EUR 25',
+    '25-50' => 'EUR 25 tot 50',
+    '50-100' => 'EUR 50 tot 100',
+    '100-250' => 'EUR 100 tot 250',
+    '250+' => 'meer dan EUR 250',
+];
 // Where a failed request without JavaScript goes back to.
 const RETURN_PAGES = [
     'atelier' => 'atelier.html?fout=1#aanvraag',
@@ -70,6 +87,16 @@ function field(string $key, int $max): string
     // Drop control characters (keeps newlines and tabs), cap the length.
     $v = preg_replace('/[^\P{C}\n\t]/u', '', $v) ?? '';
     return mb_substr($v, 0, $max);
+}
+
+/** The realisation a visitor chose as example, or null (assets/data/realisaties.json). */
+function realisation(string $id): ?array
+{
+    $data = json_decode((string) @file_get_contents(__DIR__ . '/../assets/data/realisaties.json'), true);
+    foreach ($data['realisaties'] ?? [] as $r) {
+        if (($r['id'] ?? '') === $id && !empty($r['show'])) return ['id' => $r['id'], 'name' => $r['name']];
+    }
+    return null;
 }
 
 /** Euro amount as on the site: 9,95 or 35. */
@@ -163,6 +190,30 @@ if ($kind === 'webshop') {
     if (isset($shopItem['price']) && is_numeric($shopItem['price'])) {
         $shopUnitPrice = (float) $shopItem['price'] + array_sum(array_column($shopOptions, 'priceDelta'));
     }
+}
+
+// The atelier form asks for the details an offer needs. All of them are optional here:
+// the visitor may not know them yet, and an unknown choice is left out.
+$details = null;
+if ($kind === 'atelier') {
+    $start = field('start', 20);
+    $budget = field('budget', 20);
+    $neededBy = field('needed_by', 10);
+    $date = DateTimeImmutable::createFromFormat('!Y-m-d', $neededBy, new DateTimeZone('Europe/Brussels'));
+    if ($date === false || $date->format('Y-m-d') !== $neededBy) {
+        $neededBy = '';
+    } elseif ($date < new DateTimeImmutable('today', new DateTimeZone('Europe/Brussels'))) {
+        respond(false, 'Kies een datum die nog moet komen, of laat de datum leeg.', 422);
+    }
+    $details = [
+        'start' => isset(START_LABELS[$start]) ? $start : null,
+        'example' => $start === 'like' ? realisation(field('example', 60)) : null,
+        'size' => field('size', 160) ?: null,
+        'quantity' => max(1, min(10000, (int) ($_POST['quantity'] ?? 1))),
+        'personalText' => field('personal_text', 300) ?: null,
+        'neededBy' => $neededBy ?: null,
+        'budget' => isset(BUDGET_LABELS[$budget]) ? $budget : null,
+    ];
 }
 
 // Delivery: an address is only needed when the customer asks for delivery.
@@ -269,9 +320,16 @@ if ($product === 'box') {
     $designBrief = $summary;
     $subjectPrefix = 'Nieuwe webshop-aanvraag: ';
 } else {
-    $designBrief = $brief
-        . "\n\nTechniek: $technique"
-        . ($material !== '' ? "\nMateriaal: $material" : '')
+    $wanted = $details['example'] !== null ? "Zoals: {$details['example']['name']}"
+        : ($details['start'] !== null ? 'Wat: ' . START_LABELS[$details['start']] : '');
+    $designBrief = ($wanted !== '' ? "$wanted\n\n" : '') . $brief
+        . "\n\nAfmetingen: " . ($details['size'] ?? 'nog te bespreken')
+        . "\nAantal: {$details['quantity']}"
+        . "\nMateriaal: " . ($material !== '' ? $material : 'graag advies')
+        . "\nTechniek: $technique"
+        . "\nTekst: " . ($details['personalText'] ?? 'geen')
+        . "\nNodig tegen: " . ($details['neededBy'] !== null ? date('d/m/Y', strtotime($details['neededBy'])) : 'geen vaste datum')
+        . "\nBudget: " . ($details['budget'] !== null ? BUDGET_LABELS[$details['budget']] : 'nog niet bepaald')
         . "\nBijlagen: $fileList"
         . "\n\n$deliveryText";
     $summary = $designBrief;
@@ -373,6 +431,7 @@ $attach('aanvraag.json', json_encode([
     'technique' => $kind === 'atelier' ? $technique : null,
     'material' => $material !== '' ? $material : null,
     'brief' => $brief !== '' ? $brief : null,
+    'details' => $details,
     'product' => $shopItem === null ? null : [
         'id' => $shopItem['id'], 'sku' => $shopItem['sku'] ?? null, 'name' => $shopItem['name'],
         'price' => $shopUnitPrice, 'quantity' => $shopQty,

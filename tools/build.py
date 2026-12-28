@@ -19,18 +19,26 @@ A page starts with a small block of settings:
     -->
 
 Inside a page, {{> name}} inserts src/partials/name (with or without extension).
+
+The realisations live in assets/data/realisaties.json ("show": false hides one). Inside a
+page, {{realisaties}} inserts all cards, {{realisaties-home}} the ones with "home": true and
+{{realisaties-keuze}} the choices for the request form.
 """
+import html as htmllib
+import json
 import pathlib
 import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
-VERSION = "17"   # raise when CSS or JS changes, so browsers fetch the new files
+VERSION = "18"   # raise when CSS or JS changes, so browsers fetch the new files
 
 NAV = [
-    ("atelier", "atelier.html", "Atelier"),
-    ("webshop", "webshop.html", "Webshop"),
+    ("realisaties", "realisaties.html", "Realisaties"),
+    ("samenstellen", "samenstellen.html", "Zelf samenstellen"),
+    # The webshop is built but not linked anywhere yet; see "Webshop terug aanzetten" in README.md.
+    # ("webshop", "webshop.html", "Webshop"),
     ("materialen", "materialen.html", "Materialen"),
     ("ontwerpgids", "ontwerpgids.html", "Ontwerpgids"),
 ]
@@ -80,7 +88,7 @@ FOOT = """
       <div class="footer-cols">
         <div>
           <p class="footer-label">Maken</p>
-          <p><a href="atelier.html">Atelier</a><br><a href="webshop.html">Webshop</a><br><a href="doos.html">Doos</a><br><a href="organizer-wand.html">Organizer-wand</a><br><a href="ladeverdeler.html">Ladeverdeler</a></p>
+          <p><a href="atelier.html">Atelier</a><br><a href="realisaties.html">Realisaties</a><br><a href="samenstellen.html">Zelf samenstellen</a><br><a href="doos.html">Doos</a><br><a href="organizer-wand.html">Organizer-wand</a><br><a href="ladeverdeler.html">Ladeverdeler</a></p>
         </div>
         <div>
           <p class="footer-label">Weten</p>
@@ -108,6 +116,56 @@ def partial(match):
     sys.exit(f"partial not found: {name}")
 
 
+def realisations():
+    data = json.loads((ROOT / "assets" / "data" / "realisaties.json").read_text(encoding="utf-8"))
+    return [r for r in data["realisaties"] if r.get("show")]
+
+
+def euro(value):
+    return f"{value:.2f}".replace(".", ",").replace(",00", "")
+
+
+def realisation_card(r, heading, full):
+    e = lambda key: htmllib.escape(r[key], quote=True)
+    ask = f'atelier.html?zoals={r["id"]}#aanvraag'
+    out = [
+        '          <li class="work-card">',
+        f'            <figure class="work-media"><img src="{e("image")}" alt="{e("alt")}" width="960" height="720" loading="lazy"></figure>',
+        f'            <p class="tag">{e("tag")}</p>',
+        f'            <{heading}>{e("name")}</{heading}>',
+        f'            <p>{e("text")}</p>',
+    ]
+    if full:
+        out.append(f'            <p class="work-spec">{e("material")}</p>')
+        if r.get("price"):
+            out.append(f'            <p class="work-price">Vanaf € {euro(r["price"])} per stuk</p>')
+    out.append(f'            <p class="work-actions"><a class="link-arrow" href="{ask}" aria-label="Zoiets voor mij: {e("name")}">Zoiets voor mij</a>')
+    if full and r.get("link"):
+        out[-1] += f'<a href="{r["link"]["href"]}">{htmllib.escape(r["link"]["label"])}</a>'
+    out[-1] += "</p>"
+    out.append("          </li>")
+    return "\n".join(out)
+
+
+def realisation_choice(r):
+    e = lambda key: htmllib.escape(r[key], quote=True)
+    return (f'                <label class="choice pick"><input type="radio" name="example" value="{r["id"]}">'
+            f'<span><img src="{e("image")}" alt="" width="960" height="720" loading="lazy"><strong>{e("name")}</strong></span></label>')
+
+
+def fill_realisations(text):
+    items = realisations()
+    blocks = {
+        "{{realisaties}}": lambda: "\n".join(realisation_card(r, "h2", True) for r in items),
+        "{{realisaties-home}}": lambda: "\n".join(realisation_card(r, "h3", False) for r in items if r.get("home")),
+        "{{realisaties-keuze}}": lambda: "\n".join(realisation_choice(r) for r in items),
+    }
+    for mark, make in blocks.items():
+        if mark in text:
+            text = text.replace(mark, make())
+    return text
+
+
 def build(page):
     text = page.read_text(encoding="utf-8")
     m = re.match(r"\s*<!--(.*?)-->\s*", text, re.S)
@@ -118,6 +176,7 @@ def build(page):
         key, _, value = line.partition(":")
         meta[key.strip()] = value.strip()
     body = re.sub(r"\{\{>\s*([^}]+)\}\}", partial, text[m.end():])
+    body = fill_realisations(body)
 
     nav = "".join(
         '        <a href="{0}"{2}>{1}</a>\n'.format(href, label, ' aria-current="page"' if meta.get("nav") == key else "")
