@@ -93,13 +93,14 @@ Bij een bestelling controleert `php/aanvraag.php` het product en de gekozen opti
 
 De foto's van de materialen beheer je in de admin-app (Materialen, bij *Stalen & bewerkingen*). Zet daar **Toon op de website** aan en ze verschijnen op `materialen.html`. De admin-app staat standaard op `https://admin.creafluxe.be`; pas dat aan met `admin_url` in `private/config.php` of de variabele `ADMIN_URL`.
 
-## Online zetten
+## Online zetten (easyhost)
 
-1. Draai `python tools/build.py`.
-2. Kopieer `private/config.example.php` naar `private/config.php` en vul in wat nodig is.
-3. Upload alles naar de webroot (`src/` en `tools/` mogen thuisblijven). Staat `private/` liever buiten de webroot, pas dan het pad bovenaan `php/aanvraag.php` aan.
-4. Controleer dat de host PHP 8.1 of nieuwer gebruikt (met `curl` en `fileinfo`) en dat het postvak offerte@creafluxe.be bestaat.
-5. Stuur een testaanvraag vanaf elke pagina (atelier, webshop, de drie samenstellers).
+1. Draai `python tools/package.py --eerste-keer` voor de eerste keer, daarna `python tools/package.py`. Dat bouwt de pagina's en maakt `creafluxe-website.zip` naast deze map. Zonder `--eerste-keer` zit `private/config.php` er niet in, zodat de instellingen op de server blijven staan.
+2. Neem een kopie van de huidige site en pak de zip uit in de webroot. Let op de verborgen bestanden `.htaccess` en `.user.ini`.
+3. PHP 8.1 of nieuwer (easyhost: 8.4), met `curl`, `fileinfo` en `mbstring`. De postvakken offerte@ en noreply@ moeten bestaan.
+4. Stuur een testaanvraag vanaf het atelier en de drie samenstellers.
+
+`.htaccess` stuurt de adressen van de oude site door en dwingt https af. `.user.ini` geeft plaats aan bestanden tot samen 15 MB. De gegevens in de footer staan in `COMPANY` (`tools/build.py`).
 
 De testsite op Railway (`Dockerfile`, test.creafluxe.be) werkt zoals voorheen; daar is geen mailserver, dus versturen geeft er een foutmelding.
 
@@ -113,7 +114,6 @@ php -S localhost:8080
 
 - **Producten**: echte foto's, prijzen en beschrijvingen in `assets/data/producten.json`. Enkel "Gepersonaliseerd doosje, € 35" komt van de huidige site; de andere producten zijn afgeleid van de categorieën en voorbeelden daar.
 - **Teksten nakijken**: materialentabel (o.a. PVC, diktes), ontwerpgids (snijlijn ca. 0,2 mm, marge 2 mm, 100 pixels per cm voor foto's), veelgestelde vragen in het atelier, "binnen twee werkdagen", privacyverklaring.
-- Foto van het atelier op de homepage (`.placeholder` in `src/pages/index.html`).
-- Adres of regio, telefoon en ondernemingsnummer in de footer (zie `TODO` in `tools/build.py`).
+- Een echte foto van het atelier op de homepage; nu staat er een foto uit de laser (`assets/img/in-de-laser.jpg`).
 - Admin-app: `organizing-wall`, `drawer-organizer` en webshop-bestellingen als eigen soort opnemen, en `aanvraag.json` uit de mailbox offerte@ inlezen.
 - Design system: de extra tokens bovenaan `style.css` (lijnkleuren, tussenmaten, oranje op donker, foutkleur) eventueel toevoegen.
