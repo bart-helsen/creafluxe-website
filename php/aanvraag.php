@@ -39,6 +39,7 @@ $config = is_file($configFile) ? require $configFile : [
 
 const MAX_FILES = 5;
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
+const MAX_TOTAL_BYTES = 15 * 1024 * 1024;   // together; larger mails are refused by mail servers
 const ALLOWED_EXT = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'heic', 'pdf', 'svg', 'dxf', 'dwg', 'ai', 'eps'];
 // Choices of the atelier form (src/pages/atelier.html); the keys are what the form sends.
 const START_LABELS = [
@@ -113,6 +114,10 @@ $returnPage = RETURN_PAGES[$kind === 'configurator' ? $product : $kind] ?? RETUR
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     respond(false, 'Ongeldige aanvraag.', 405);
 }
+// More than post_max_size (see .user.ini): PHP then drops the whole form.
+if (!$_POST && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
+    respond(false, 'Je bestanden zijn samen te groot. Stuur er minder mee, of mail ze naar ' . $config['notify_to'] . '.', 413);
+}
 
 // --- Spam and abuse checks ---------------------------------------------------
 
@@ -130,7 +135,8 @@ if (field('website', 200) !== '' || ($started > 0 && time() - $started < 3)) {
 }
 
 // Rate limit: at most 5 requests per IP per hour, tracked in a temp file.
-$ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+// Behind Cloudflare REMOTE_ADDR is Cloudflare's address, shared by many visitors.
+$ip = filter_var($_SERVER['HTTP_CF_CONNECTING_IP'] ?? '', FILTER_VALIDATE_IP) ?: ($_SERVER['REMOTE_ADDR'] ?? 'unknown');
 $rateFile = sys_get_temp_dir() . '/creafluxe-rate-' . hash('sha256', $ip);
 $hits = array_filter(
     is_file($rateFile) ? (array) json_decode((string) file_get_contents($rateFile), true) : [],
@@ -244,6 +250,9 @@ $files = [];
 if (!empty($_FILES['files']['name'][0])) {
     $count = count($_FILES['files']['name']);
     if ($count > MAX_FILES) respond(false, 'Je kunt maximaal ' . MAX_FILES . ' bestanden meesturen.', 422);
+    if (array_sum($_FILES['files']['size']) > MAX_TOTAL_BYTES) {
+        respond(false, 'Je bestanden zijn samen groter dan 15 MB. Stuur er minder mee, of mail de rest naar ' . $config['notify_to'] . '.', 422);
+    }
     for ($i = 0; $i < $count; $i++) {
         $err = $_FILES['files']['error'][$i];
         if ($err === UPLOAD_ERR_NO_FILE) continue;

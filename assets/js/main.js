@@ -98,6 +98,7 @@
   // ---- Request forms -----------------------------------------------------
   // Any <form data-request-form>. The configurators have their own script.
   var MAX_BYTES = 10 * 1024 * 1024;
+  var MAX_TOTAL = 15 * 1024 * 1024;   // together; larger mails are refused by mail servers
   var MAIL = "offerte@creafluxe.be";
 
   function setupRequestForm(form) {
@@ -161,12 +162,15 @@
           bad(files, "Je kunt maximaal " + max + " bestanden meesturen.");
           return;
         }
+        var total = 0;
         for (var i = 0; i < files.files.length; i++) {
+          total += files.files[i].size;
           if (files.files[i].size > MAX_BYTES) {
             bad(files, "“" + files.files[i].name + "” is groter dan 10 MB.");
-            break;
+            return;
           }
         }
+        if (total > MAX_TOTAL) bad(files, "Je bestanden zijn samen groter dan 15 MB. Stuur er minder mee, of mail de rest naar " + MAIL + ".");
       });
       if (el.privacy && !el.privacy.checked) bad(el.privacy, "Vink aan dat je akkoord gaat.");
 

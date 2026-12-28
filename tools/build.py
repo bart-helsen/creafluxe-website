@@ -32,7 +32,15 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
-VERSION = "18"   # raise when CSS or JS changes, so browsers fetch the new files
+VERSION = "19"   # raise when CSS or JS changes, so browsers fetch the new files
+
+# Company details in the footer (required on a Belgian business site). An empty value is left out.
+COMPANY = {
+    "name": "Bart Helsen",
+    "address": "",                        # street and number, postcode and town
+    "phone": "+32 494 26 25 78",
+    "number": "BE 1032.413.758",          # enterprise and VAT number
+}
 
 NAV = [
     ("realisaties", "realisaties.html", "Realisaties"),
@@ -96,11 +104,10 @@ FOOT = """
         </div>
         <div>
           <p class="footer-label">Contact</p>
-          <p><a href="mailto:contact@creafluxe.be">contact@creafluxe.be</a><br><a href="https://www.instagram.com/creafluxe/" rel="noopener">Instagram</a><br><a href="https://www.facebook.com/profile.php?id=61586495937170" rel="noopener">Facebook</a></p>
-          <!-- TODO: adres of regio, telefoon en ondernemingsnummer (verplicht te vermelden) -->
+          <p>{phone}<a href="mailto:contact@creafluxe.be">contact@creafluxe.be</a><br><a href="https://www.instagram.com/creafluxe/" rel="noopener">Instagram</a><br><a href="https://www.facebook.com/profile.php?id=61586495937170" rel="noopener">Facebook</a></p>
         </div>
       </div>
-      <p class="footer-small">© <span id="year">2026</span> Creafluxe · Bring your design to life</p>
+      <p class="footer-small">© <span id="year">2026</span> Creafluxe · {company}</p>
     </div>
   </footer>
 </body>
@@ -114,6 +121,13 @@ def partial(match):
         if path.is_file():
             return path.read_text(encoding="utf-8").rstrip("\n")
     sys.exit(f"partial not found: {name}")
+
+
+def footer():
+    phone = COMPANY["phone"]
+    line = " · ".join(v for v in (COMPANY["name"], COMPANY["address"], COMPANY["number"]) if v)
+    link = f'<a href="tel:{phone.replace(" ", "")}">{phone}</a><br>' if phone else ""
+    return FOOT.replace("{phone}", link).replace("{company}", line)
 
 
 def realisations():
@@ -188,7 +202,7 @@ def build(page):
     )
     head = ("  " + meta["head"] + "\n") if meta.get("head") else ""
     html = HEAD.format(source=page.name, title=meta["title"], description=meta["description"],
-                       v=VERSION, nav=nav, scripts=scripts, head=head) + body.rstrip("\n") + "\n" + FOOT
+                       v=VERSION, nav=nav, scripts=scripts, head=head) + body.rstrip("\n") + "\n" + footer()
     (ROOT / page.name).write_text(html, encoding="utf-8", newline="\n")
     print("built", page.name)
 
