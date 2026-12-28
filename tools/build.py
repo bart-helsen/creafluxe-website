@@ -26,7 +26,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
-VERSION = "16"   # raise when CSS or JS changes, so browsers fetch the new files
+VERSION = "17"   # raise when CSS or JS changes, so browsers fetch the new files
 
 NAV = [
     ("atelier", "atelier.html", "Atelier"),
@@ -80,7 +80,7 @@ FOOT = """
       <div class="footer-cols">
         <div>
           <p class="footer-label">Maken</p>
-          <p><a href="atelier.html">Atelier</a><br><a href="webshop.html">Webshop</a><br><a href="doos.html">Doos</a><br><a href="organizer-wand.html">Organizer-wand</a></p>
+          <p><a href="atelier.html">Atelier</a><br><a href="webshop.html">Webshop</a><br><a href="doos.html">Doos</a><br><a href="organizer-wand.html">Organizer-wand</a><br><a href="ladeverdeler.html">Ladeverdeler</a></p>
         </div>
         <div>
           <p class="footer-label">Weten</p>

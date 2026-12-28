@@ -1,0 +1,203 @@
+<!doctype html>
+<!-- Gegenereerd uit src/pages/ladeverdeler.html. Pas dat bestand aan en draai: python tools/build.py -->
+<html lang="nl-BE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ladeverdeler samenstellen · Creafluxe</title>
+  <meta name="description" content="Stel je eigen ladeverdeler samen: geef de maat van je lade en zeg wat erin moet, van bestek tot kooklepels. De indeling maakt zichzelf en jij past ze aan.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/Manrope-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/style.css?v=17">
+  <meta property="og:title" content="Ladeverdeler samenstellen · Creafluxe">
+  <meta property="og:description" content="Stel je eigen ladeverdeler samen: geef de maat van je lade en zeg wat erin moet, van bestek tot kooklepels. De indeling maakt zichzelf en jij past ze aan.">
+  <meta property="og:type" content="website">
+  <script>document.documentElement.classList.add("js");</script>
+  <script defer src="assets/js/main.js?v=17"></script>
+  <script defer src="assets/js/drawer/settings.js?v=17"></script>
+  <script defer src="assets/js/drawer/kinds.js?v=17"></script>
+  <script defer src="assets/js/drawer/planner.js?v=17"></script>
+  <script defer src="assets/js/drawer/glyphs.js?v=17"></script>
+  <script defer src="assets/js/drawer/app.js?v=17"></script>
+  <script defer src="assets/js/configurator-drawer.js?v=17"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Naar de inhoud</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./" aria-label="Creafluxe, naar de startpagina">
+        <img src="assets/img/logo.svg" alt="Creafluxe" width="212" height="94">
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span class="nav-toggle-bar" aria-hidden="true"></span>
+        <span class="sr-only">Menu</span>
+      </button>
+      <nav id="site-nav" class="site-nav" aria-label="Hoofdmenu">
+        <a href="atelier.html">Atelier</a>
+        <a href="webshop.html" aria-current="page">Webshop</a>
+        <a href="materialen.html">Materialen</a>
+        <a href="ontwerpgids.html">Ontwerpgids</a>
+        <a class="btn btn-small" href="atelier.html#aanvraag">Vraag een offerte</a>
+      </nav>
+    </div>
+  </header>
+
+<main id="main">
+    <section class="section config-section">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Zelf samenstellen</p>
+          <h1>Ladeverdeler</h1>
+          <p class="section-intro">Losse houten bakjes die samen je lade vullen. Geef de maat van je lade en zeg wat erin moet: de indeling maakt zichzelf. Daarna verschuif, splits of wissel je de bakjes tot het klopt voor jou. Je krijgt binnen twee werkdagen een prijs; pas als je akkoord gaat, maak ik ze.</p>
+        </div>
+
+        <noscript><p class="hint is-warning">De samensteller werkt met JavaScript. Staat dat uit? Beschrijf je lade dan via het <a href="atelier.html#aanvraag">aanvraagformulier</a>.</p></noscript>
+
+        <form class="config drawer-config" id="drawer-form" action="php/aanvraag.php" method="post" novalidate>
+          <input type="hidden" name="product" value="drawer-organizer">
+          <input type="hidden" name="configuration" id="c-configuration" value="">
+
+          <div class="config-steps drawer-steps">
+            <!-- 1. Lade -->
+            <fieldset class="config-step">
+              <legend><span class="step-label">1</span> De lade</legend>
+              <p class="hint" id="drawer-hint">Meet de binnenkant, onderaan en op de smalste plek.</p>
+              <div class="dl-row3">
+                <div class="field"><label for="d-w">Breedte (mm)</label><input id="d-w" type="number" inputmode="numeric" aria-describedby="drawer-hint"></div>
+                <div class="field"><label for="d-d">Diepte (mm)</label><input id="d-d" type="number" inputmode="numeric" aria-describedby="drawer-hint"></div>
+                <div class="field"><label for="d-h">Hoogte (mm)</label><input id="d-h" type="number" inputmode="numeric" aria-describedby="drawer-hint"></div>
+              </div>
+              <p class="dl-note is-warning" id="drawer-error" role="alert" hidden></p>
+            </fieldset>
+
+            <!-- 2. Inhoud -->
+            <fieldset class="config-step">
+              <legend><span class="step-label">2</span> Wat komt erin?</legend>
+              <p class="hint">Vertrek van een voorbeeld en pas het aan. Meet je langste stuk even na: het bakje wordt er lang genoeg voor.</p>
+              <div class="dl-templates" id="templates" role="group" aria-label="Vertrek van een voorbeeld"></div>
+              <div class="dl-items" id="items"></div>
+              <div class="field"><label for="add-kind">Nog iets toevoegen</label><select id="add-kind"></select></div>
+              <div class="field check"><input id="leave-open" type="checkbox"><label for="leave-open">Laat plaats die overblijft open, zonder extra bakjes</label></div>
+            </fieldset>
+          </div>
+
+          <!-- Live layout -->
+          <div class="config-preview drawer-preview">
+            <div class="dl-toolbar">
+              <button type="button" class="btn btn-small" id="auto">Automatisch indelen</button>
+              <button type="button" class="btn btn-ghost btn-small" id="next">Ander voorstel</button>
+              <span class="dl-spacer"></span>
+              <button type="button" class="btn btn-ghost btn-small" id="undo">Ongedaan maken</button>
+              <button type="button" class="btn btn-ghost btn-small" id="redo">Opnieuw</button>
+            </div>
+            <svg id="drawer" data-store="session" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Bovenaanzicht van de lade. Kies een bakje om het aan te passen."></svg>
+            <p class="caption" id="facts"></p>
+            <p class="dl-note" id="status" role="status" aria-live="polite"></p>
+            <div id="panel" class="dl-panel"></div>
+          </div>
+
+          <div class="config-steps drawer-steps">
+            <!-- 3. Afwerking -->
+            <fieldset class="config-step">
+              <legend><span class="step-label">3</span> Afwerking</legend>
+              <div class="field dl-short"><label for="height">Hoogte van de bakjes (mm)</label><input id="height" type="number" inputmode="numeric" aria-describedby="height-hint"></div>
+              <p class="hint" id="height-hint"></p>
+              <div class="field check"><input id="scoop-all" type="checkbox"><label for="scoop-all">Uitsparing in elk bakje, om het makkelijk uit de lade te tillen</label></div>
+            </fieldset>
+
+            <!-- 4. Gegevens -->
+            <fieldset class="config-step" data-contact>
+              <legend><span class="step-label">4</span> Je gegevens</legend>
+              <div class="field-row">
+                <div class="field">
+                  <label for="f-name">Naam</label>
+                  <input id="f-name" name="name" type="text" autocomplete="name" required maxlength="120">
+                </div>
+                <div class="field">
+                  <label for="f-email">E-mail</label>
+                  <input id="f-email" name="email" type="email" autocomplete="email" required maxlength="200">
+                </div>
+              </div>
+              <div class="field">
+                <label for="f-phone">Telefoon <span class="optional">(optioneel)</span></label>
+                <input id="f-phone" name="phone" type="tel" autocomplete="tel" maxlength="40">
+              </div>
+              <div class="field">
+                <label for="f-brief">Opmerkingen <span class="optional">(optioneel)</span></label>
+                <textarea id="f-brief" name="brief" rows="3" maxlength="4000" placeholder="Meer dan één lade, een schuine zijwand, voor wanneer je ze nodig hebt…"></textarea>
+              </div>
+
+            <!-- Spam trap: hidden from people, bots tend to fill it in. -->
+            <div class="hp" aria-hidden="true">
+              <label>Laat dit veld leeg <input name="website" type="text" tabindex="-1" autocomplete="off"></label>
+            </div>
+            <input type="hidden" name="started" value="">
+
+              <div class="field check">
+                <input id="f-privacy" name="privacy" type="checkbox" value="1" required>
+                <label for="f-privacy">Ik ga akkoord dat Creafluxe mijn gegevens gebruikt om deze aanvraag te beantwoorden. Lees de <a href="privacy.html">privacyverklaring</a>.</label>
+              </div>
+
+              <div class="form-actions">
+                <button class="btn" type="submit">Vraag een prijs aan</button>
+                <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+              </div>
+              <p class="hint">Dit is nog geen bestelling. Je krijgt eerst een voorstel met prijs.</p>
+            </fieldset>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="section band-alt">
+      <div class="container">
+        <header class="section-head">
+          <p class="eyebrow">Zo werkt het</p>
+          <h2>Meten, kiezen, inleggen</h2>
+        </header>
+        <ol class="steps">
+          <li class="step reveal" style="--d:0">
+            <span class="step-label">Meten</span>
+            <h3>De binnenkant van je lade</h3>
+            <p>Breedte, diepte en hoogte, in millimeter. Zijn de zijwanden schuin, meet dan onderaan. Samen worden de bakjes een paar millimeter kleiner, zodat ze er vlot in gaan.</p>
+          </li>
+          <li class="step reveal" style="--d:1">
+            <span class="step-label">Kiezen</span>
+            <h3>Elk ding een bakje op maat</h3>
+            <p>Bestek krijgt bakjes van dezelfde lengte, naast elkaar. Lange kooklepels krijgen een lang bakje. Wat overblijft wordt een vrij bakje, of blijft open.</p>
+          </li>
+          <li class="step reveal" style="--d:2">
+            <span class="step-label">Inleggen</span>
+            <h3>Losse bakjes, geen gereedschap</h3>
+            <p>De bakjes komen verlijmd bij je aan en staan los in de lade. Je neemt er een uit om schoon te maken, of zet bakjes van dezelfde maat op een andere plek.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <img src="assets/img/logo-wit.svg" alt="Creafluxe" width="180" height="80" loading="lazy">
+      <div class="footer-cols">
+        <div>
+          <p class="footer-label">Maken</p>
+          <p><a href="atelier.html">Atelier</a><br><a href="webshop.html">Webshop</a><br><a href="doos.html">Doos</a><br><a href="organizer-wand.html">Organizer-wand</a><br><a href="ladeverdeler.html">Ladeverdeler</a></p>
+        </div>
+        <div>
+          <p class="footer-label">Weten</p>
+          <p><a href="materialen.html">Materialen</a><br><a href="ontwerpgids.html">Ontwerpgids</a><br><a href="privacy.html">Privacy</a></p>
+        </div>
+        <div>
+          <p class="footer-label">Contact</p>
+          <p><a href="mailto:contact@creafluxe.be">contact@creafluxe.be</a><br><a href="https://www.instagram.com/creafluxe/" rel="noopener">Instagram</a><br><a href="https://www.facebook.com/profile.php?id=61586495937170" rel="noopener">Facebook</a></p>
+          <!-- TODO: adres of regio, telefoon en ondernemingsnummer (verplicht te vermelden) -->
+        </div>
+      </div>
+      <p class="footer-small">© <span id="year">2026</span> Creafluxe · Bring your design to life</p>
+    </div>
+  </footer>
+</body>
+</html>
