@@ -2,8 +2,8 @@
 // Handler for every request form on the site:
 //   - Atelier (atelier.html): an idea, with files and an optional delivery address.
 //   - Webshop (webshop.html): an existing product with the customer's text and file.
-//   - Configurators (doos.html, organizer-wand.html): "product" and a
-//     "configuration" JSON; see box.php and organizing-wall.php.
+//   - Configurators (doos.html, organizer-wand.html, ladeverdeler.html): "product" and a
+//     "configuration" JSON; see box.php, organizing-wall.php and drawer-organizer.php.
 //
 // 1. Validates the form and blocks obvious spam (honeypot, too-fast submit,
 //    same-origin check, simple per-IP rate limit).
@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/box.php';
 require_once __DIR__ . '/organizing-wall.php';
+require_once __DIR__ . '/drawer-organizer.php';
 require_once __DIR__ . '/producten-common.php';
 
 // Settings come from private/config.php (EasyHost) or, when that file is
@@ -44,6 +45,7 @@ const RETURN_PAGES = [
     'webshop' => 'webshop.html?fout=1',
     'box' => 'doos.html?fout=1',
     'organizing-wall' => 'organizer-wand.html?fout=1',
+    'drawer-organizer' => 'ladeverdeler.html?fout=1',
 ];
 
 $wantsJson = str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json');
@@ -129,6 +131,7 @@ if ($kind === 'configurator') {
     $configuration = match ($product) {
         'box' => boxConfiguration($json),
         'organizing-wall' => organizingWallConfiguration($json),
+        'drawer-organizer' => drawerOrganizerConfiguration($json),
         default => null,
     };
     if ($configuration === null) respond(false, 'Je keuzes konden niet worden gelezen. Herlaad de pagina en probeer opnieuw.', 422);
@@ -213,7 +216,7 @@ if (!empty($_FILES['files']['name'][0])) {
 }
 
 // The box only sends a file when the customer chose their own artwork.
-if ($configuration !== null && $product === 'organizing-wall') {
+if ($configuration !== null && $product !== 'box') {
     $files = [];
 } elseif ($configuration !== null) {
     if ($configuration['options']['artwork'] !== null) {
@@ -244,6 +247,10 @@ if ($product === 'box') {
     $summary = organizingWallSummary($configuration) . ($brief !== '' ? "\n\nOpmerkingen: $brief" : '');
     $designBrief = $summary;
     $subjectPrefix = 'Nieuwe aanvraag organizer-wand: ';
+} elseif ($product === 'drawer-organizer') {
+    $summary = drawerOrganizerSummary($configuration) . ($brief !== '' ? "\n\nOpmerkingen: $brief" : '');
+    $designBrief = $summary;
+    $subjectPrefix = 'Nieuwe aanvraag ladeverdeler: ';
 } elseif ($kind === 'webshop') {
     $optionText = '';
     foreach ($shopOptions as $o) {
@@ -379,6 +386,9 @@ if ($product === 'box') {
     $attach('configuratie-doos.json', json_encode($configuration, $jsonFlags) . "\n", 'application/json');
 } elseif ($product === 'organizing-wall') {
     $attach('organizer-wand-config.py.txt', organizingWallGeneratorConfig($configuration), 'text/plain');
+} elseif ($product === 'drawer-organizer') {
+    // Ready for generate.py --config; the name of the customer is the name of the drawer.
+    $attach(drawerOrganizerFileName($name), json_encode(['name' => $name] + $configuration, $jsonFlags) . "\n", 'application/json');
 }
 
 $mailOk = sendMail(
