@@ -894,3 +894,4 @@ dialog { border-radius: 0; }
 .shop-dialog-body textarea { min-height: 72px; }
 @media (max-width: 820px) { .shop-dialog-media { position: static; height: auto; max-height: none; } }
 .facts.section-foot { margin-top: var(--space-12); }
+h3.section-foot + .facts { margin-top: var(--space-4); }
