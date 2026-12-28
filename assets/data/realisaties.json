@@ -58,12 +58,12 @@
     },
     {
       "id": "verfpotstandaard",
-      "name": "Verfpotstandaard als bouwpakket",
+      "name": "Verfpotstandaard op maat",
       "tag": "Op maat",
-      "text": "Van een 3D-model van de klant naar 46 onderdelen in MDF die zonder schroeven in elkaar passen.",
+      "text": "Twee standaards in MDF voor samen 88 verfpotjes, met bovenaan een bakje voor penselen en klein gereedschap. Alles past zonder schroeven in elkaar.",
       "material": "MDF 3 mm",
-      "image": "assets/img/realisaties/verfpotstandaard.jpg",
-      "alt": "Links het 3D-model van een verfpotstandaard, rechts dezelfde standaard in gesneden MDF",
+      "image": "assets/img/realisaties/verfpotstandaard-44.jpg",
+      "alt": "Verfpotstandaard in MDF met vier rijen vakjes en bovenaan een bakje, schuin van boven gezien",
       "show": true
     },
     {
