@@ -113,7 +113,7 @@ php -S localhost:8080
 ## Nog te doen
 
 - **Producten**: echte foto's, prijzen en beschrijvingen in `assets/data/producten.json`. Enkel "Gepersonaliseerd doosje, € 35" komt van de huidige site; de andere producten zijn afgeleid van de categorieën en voorbeelden daar.
-- **Teksten nakijken**: materialentabel (o.a. PVC, diktes), ontwerpgids (snijlijn ca. 0,2 mm, marge 2 mm, 100 pixels per cm voor foto's), veelgestelde vragen in het atelier, "binnen twee werkdagen", privacyverklaring.
+- **Teksten nakijken**: materialentabel (o.a. PVC, karton, glas en steen), ontwerpgids (snijlijn ca. 0,2 mm, marge 2 mm, 100 pixels per cm voor foto's), veelgestelde vragen in het atelier, "binnen twee werkdagen", privacyverklaring.
 - Een echte foto van het atelier op de homepage; nu staat er een foto uit de laser (`assets/img/in-de-laser.jpg`).
 - Admin-app: `organizing-wall`, `drawer-organizer` en webshop-bestellingen als eigen soort opnemen, en `aanvraag.json` uit de mailbox offerte@ inlezen.
 - Design system: de extra tokens bovenaan `style.css` (lijnkleuren, tussenmaten, oranje op donker, foutkleur) eventueel toevoegen.
