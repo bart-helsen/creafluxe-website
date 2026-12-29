@@ -32,7 +32,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
-VERSION = "20"   # raise when CSS or JS changes, so browsers fetch the new files
+VERSION = "21"   # raise when CSS or JS changes, so browsers fetch the new files
 
 # Company details in the footer (required on a Belgian business site). An empty value is left out.
 COMPANY = {

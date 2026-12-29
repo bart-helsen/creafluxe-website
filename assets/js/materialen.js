@@ -132,11 +132,8 @@
         all.push({ sample: s, label: op.label, material: m.name });
       });
     });
+    // One tile per photo, side by side, so the operations can be compared at a glance.
     detailOps.forEach(function (op) {
-      var section = el("section", "mat-op");
-      section.appendChild(el("h3", null, op.label));
-      section.appendChild(el("p", "mat-op-explain", EXPLAIN[op.operation] || ""));
-      var row = el("div", "mat-op-photos");
       op.samples.forEach(function (s) {
         var b = el("button", "mat-photo");
         b.type = "button";
@@ -144,19 +141,17 @@
         var img = el("img");
         img.src = s.thumb;
         img.alt = op.label + " op " + m.name;
-        img.loading = "lazy";
         img.decoding = "async";
         b.appendChild(img);
+        b.appendChild(el("strong", "mat-photo-name", op.label));
+        if (EXPLAIN[op.operation]) b.appendChild(el("span", "mat-photo-explain", EXPLAIN[op.operation]));
         var meta = [s.caption, s.machine ? "Gemaakt met " + s.machine : ""].filter(Boolean).join(" · ");
         if (meta) b.appendChild(el("span", "caption", meta));
         b.addEventListener("click", function () {
-          var idx = all.findIndex(function (x) { return x.sample.id === s.id; });
-          openZoom(all, idx);
+          openZoom(all, all.findIndex(function (x) { return x.sample.id === s.id; }));
         });
-        row.appendChild(b);
+        wrap.appendChild(b);
       });
-      section.appendChild(row);
-      wrap.appendChild(section);
     });
 
     if (!dialog.open) dialog.showModal();
