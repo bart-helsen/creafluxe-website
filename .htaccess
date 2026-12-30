@@ -30,6 +30,8 @@
   RedirectMatch 301 ^/faq(\.php)?$ /atelier.html
   # Temporary (302): the webshop may come back.
   RedirectMatch 302 ^/webshop(\.php)?$ /realisaties.html
+  # The contact page of the old site is now a block on the home page.
+  RedirectMatch 301 ^/contact(\.php)?$ /#contact
 </IfModule>
 
 <FilesMatch "^\.user\.ini$">

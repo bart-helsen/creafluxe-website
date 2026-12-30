@@ -16,6 +16,7 @@ A page starts with a small block of settings:
     nav: atelier                 (which menu item is the current one; optional)
     scripts: assets/js/a.js, assets/js/b.js   (extra scripts; optional)
     head: <script ...></script>  (extra line for <head>; optional)
+    sitemap: no                  (keep the page out of sitemap.xml; optional, noindex pages stay out anyway)
     -->
 
 Inside a page, {{> name}} inserts src/partials/name (with or without extension).
@@ -32,13 +33,21 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
-VERSION = "21"   # raise when CSS or JS changes, so browsers fetch the new files
+VERSION = "22"   # raise when CSS or JS changes, so browsers fetch the new files
 
-# Company details in the footer (required on a Belgian business site). An empty value is left out.
+SITE = "https://creafluxe.be/"   # the live address, for sitemap.xml and the details for Google
+
+# Company details in the footer (required on a Belgian business site), in the contact block on the
+# home page and in the details for Google. An empty value is left out of the footer.
 COMPANY = {
     "name": "Bart Helsen",
-    "address": "Langestraat 13 bus 1/1, 2235 Houtvenne",
+    "street": "Langestraat 13 bus 1/1",
+    "postcode": "2235",
+    "city": "Houtvenne",
     "phone": "+32 494 26 25 78",
+    "mail": "contact@creafluxe.be",
+    "instagram": "https://www.instagram.com/creafluxe/",
+    "facebook": "https://www.facebook.com/profile.php?id=61586495937170",
     "number": "BE 1032.413.758",          # enterprise and VAT number
 }
 
@@ -49,6 +58,7 @@ NAV = [
     # ("webshop", "webshop.html", "Webshop"),
     ("materialen", "materialen.html", "Materialen"),
     ("ontwerpgids", "ontwerpgids.html", "Ontwerpgids"),
+    ("contact", "./#contact", "Contact"),
 ]
 
 HEAD = """<!doctype html>
@@ -104,7 +114,7 @@ FOOT = """
         </div>
         <div>
           <p class="footer-label">Contact</p>
-          <p>{phone}<a href="mailto:contact@creafluxe.be">contact@creafluxe.be</a><br><a href="https://www.instagram.com/creafluxe/" rel="noopener">Instagram</a><br><a href="https://www.facebook.com/profile.php?id=61586495937170" rel="noopener">Facebook</a></p>
+          <p>{phone}<a href="mailto:{mail}">{mail}</a><br><a href="{instagram}" rel="noopener">Instagram</a><br><a href="{facebook}" rel="noopener">Facebook</a></p>
         </div>
       </div>
       <p class="footer-small">© <span id="year">2026</span> Creafluxe · {company}</p>
@@ -123,11 +133,65 @@ def partial(match):
     sys.exit(f"partial not found: {name}")
 
 
+def address():
+    return f'{COMPANY["street"]}, {COMPANY["postcode"]} {COMPANY["city"]}'
+
+
+def phone_link():
+    return COMPANY["phone"].replace(" ", "")
+
+
 def footer():
     phone = COMPANY["phone"]
-    line = " · ".join(v for v in (COMPANY["name"], COMPANY["address"], COMPANY["number"]) if v)
-    link = f'<a href="tel:{phone.replace(" ", "")}">{phone}</a><br>' if phone else ""
-    return FOOT.replace("{phone}", link).replace("{company}", line)
+    line = " · ".join(v for v in (COMPANY["name"], address(), COMPANY["number"]) if v)
+    link = f'<a href="tel:{phone_link()}">{phone}</a><br>' if phone else ""
+    text = FOOT.replace("{phone}", link).replace("{company}", line)
+    for key in ("mail", "instagram", "facebook"):
+        text = text.replace("{" + key + "}", COMPANY[key])
+    return text
+
+
+def fill_contact(text):
+    for mark, value in (("telefoon-link", phone_link()), ("telefoon", COMPANY["phone"]),
+                        ("mail", COMPANY["mail"]), ("adres", address().replace(COMPANY["postcode"] + " ", COMPANY["postcode"] + "\u00a0"))):  # postcode and town stay on one line
+        text = text.replace("{{" + mark + "}}", htmllib.escape(value))
+    return text
+
+
+def business_details(description):
+    """The business in a form Google reads (schema.org, JSON-LD). Visitors don't see it."""
+    data = {
+        "@context": "https://schema.org",
+        "@type": "LocalBusiness",
+        "@id": SITE + "#bedrijf",
+        "name": "Creafluxe",
+        "url": SITE,
+        "description": description,
+        "logo": SITE + "assets/img/logo.svg",
+        "image": SITE + "assets/img/in-de-laser.jpg",
+        "telephone": phone_link(),
+        "email": COMPANY["mail"],
+        "vatID": re.sub(r"[ .]", "", COMPANY["number"]),
+        "address": {
+            "@type": "PostalAddress",
+            "streetAddress": COMPANY["street"],
+            "postalCode": COMPANY["postcode"],
+            "addressLocality": COMPANY["city"],
+            "addressCountry": "BE",
+        },
+        "sameAs": [COMPANY["instagram"], COMPANY["facebook"]],
+    }
+    text = json.dumps(data, ensure_ascii=False, indent=2).replace("</", "<\\/")
+    return f'  <script type="application/ld+json">\n{text}\n  </script>\n'
+
+
+def sitemap(names):
+    urls = "".join(f'  <url><loc>{SITE}{"" if n == "index.html" else n}</loc></url>\n' for n in names)
+    (ROOT / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n',
+        encoding="utf-8", newline="\n")
+    print("built sitemap.xml")
 
 
 def realisations():
@@ -190,7 +254,7 @@ def build(page):
         key, _, value = line.partition(":")
         meta[key.strip()] = value.strip()
     body = re.sub(r"\{\{>\s*([^}]+)\}\}", partial, text[m.end():])
-    body = fill_realisations(body)
+    body = fill_contact(fill_realisations(body))
 
     nav = "".join(
         '        <a href="{0}"{2}>{1}</a>\n'.format(href, label, ' aria-current="page"' if meta.get("nav") == key else "")
@@ -201,12 +265,14 @@ def build(page):
         for s in meta.get("scripts", "").split(",") if s.strip()
     )
     head = ("  " + meta["head"] + "\n") if meta.get("head") else ""
+    if page.name == "index.html":
+        head += business_details(meta["description"])
     html = HEAD.format(source=page.name, title=meta["title"], description=meta["description"],
                        v=VERSION, nav=nav, scripts=scripts, head=head) + body.rstrip("\n") + "\n" + footer()
     (ROOT / page.name).write_text(html, encoding="utf-8", newline="\n")
     print("built", page.name)
+    return meta.get("sitemap") != "no" and "noindex" not in meta.get("head", "")
 
 
 if __name__ == "__main__":
-    for p in sorted((SRC / "pages").glob("*.html")):
-        build(p)
+    sitemap([p.name for p in sorted((SRC / "pages").glob("*.html")) if build(p)])
