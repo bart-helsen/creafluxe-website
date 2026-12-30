@@ -39,10 +39,10 @@
       "id": "speenkoord",
       "name": "Speenkoord met naam",
       "tag": "Geboorte",
-      "text": "Een naam en een kleine eland, gegraveerd in de houten clip van een bestaand speenkoord.",
+      "text": "Een naam en een klein elandje, gegraveerd in de houten clip van een bestaand speenkoord.",
       "material": "Beukenhout",
       "image": "assets/img/realisaties/speenkoord-naam.jpg",
-      "alt": "Houten clip van een speenkoord met de naam Ida en een kleine eland",
+      "alt": "Houten clip van een speenkoord met de naam Ida en een klein elandje",
       "home": true,
       "show": true
     },

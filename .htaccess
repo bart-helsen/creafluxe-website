@@ -16,6 +16,9 @@
   # The box page was called herinneringsdoos.html until December 2026.
   RedirectMatch 301 ^/herinneringsdoos(\.html)?$ /doos.html
 
+  # Short address of the design guide, without .html.
+  RedirectMatch 301 ^/ontwerpgids/?$ /ontwerpgids.html
+
   # Pages of the old site (website-v6), with and without .php.
   RedirectMatch 301 ^/atelier(\.php)?$ /atelier.html
   RedirectMatch 301 ^/lasersnijden-op-maat(\.php)?$ /atelier.html
@@ -23,7 +26,7 @@
   RedirectMatch 301 ^/persoonlijk-graveren(\.php)?$ /realisaties.html
   RedirectMatch 301 ^/galerij(\.php)?$ /realisaties.html
   RedirectMatch 301 ^/machines-en-materialen(\.php)?$ /materialen.html
-  RedirectMatch 301 ^/(beginners-gids|opmaak-bestanden)(\.php)?$ /ontwerpgids.html
+  RedirectMatch 301 ^/opmaak-bestanden(\.php)?$ /ontwerpgids.html
   RedirectMatch 301 ^/faq(\.php)?$ /atelier.html
   # Temporary (302): the webshop may come back.
   RedirectMatch 302 ^/webshop(\.php)?$ /realisaties.html
