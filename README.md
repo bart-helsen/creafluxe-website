@@ -8,7 +8,7 @@ Korte homepage die doorverwijst, en per taak een eigen pagina:
 
 | Pagina | Wat |
 | --- | --- |
-| `index.html` | Home: hero met snijplan-animatie, drie vertrekpunten, werkwijze, technieken, een realisatie, over mij |
+| `index.html` | Home: hero met snijplan-animatie, drie vertrekpunten, werkwijze, technieken, een realisatie, over mij, contact |
 | `realisaties.html` | Wat al gemaakt is, met per stuk een knop "Zoiets voor mij" die de aanvraag start |
 | `atelier.html` | Eigen idee: uitleg, offerteaanvraag in vijf stappen met samenvatting, veelgestelde vragen |
 | `samenstellen.html` | Overzicht van de drie samenstellers |
@@ -100,7 +100,9 @@ De foto's van de materialen beheer je in de admin-app (Materialen, bij *Stalen &
 3. PHP 8.1 of nieuwer (easyhost: 8.4), met `curl`, `fileinfo` en `mbstring`. De postvakken offerte@ en noreply@ moeten bestaan.
 4. Stuur een testaanvraag vanaf het atelier en de drie samenstellers.
 
-`.htaccess` stuurt de adressen van de oude site door en dwingt https af. `.user.ini` geeft plaats aan bestanden tot samen 15 MB. De gegevens in de footer staan in `COMPANY` (`tools/build.py`).
+`.htaccess` stuurt de adressen van de oude site door en dwingt https af. `.user.ini` geeft plaats aan bestanden tot samen 15 MB. Adres, telefoon, mail en sociale media staan op één plaats: `COMPANY` in `tools/build.py`. Ze komen in de footer, in het contactblok op de homepage en in de bedrijfsgegevens voor Google (JSON-LD, enkel op de homepage).
+
+`tools/build.py` maakt ook `sitemap.xml`; `robots.txt` verwijst ernaar. Een pagina met `noindex` of met `sitemap: no` in het instellingenblok komt er niet in. Dien `https://creafluxe.be/sitemap.xml` na het online zetten in bij Google Search Console.
 
 De testsite op Railway (`Dockerfile`, test.creafluxe.be) werkt zoals voorheen; daar is geen mailserver, dus versturen geeft er een foutmelding.
 

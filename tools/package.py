@@ -15,7 +15,8 @@ OUT = ROOT.parent / "creafluxe-website.zip"
 FOLDERS = ("assets", "php", "private")
 
 subprocess.run([sys.executable, str(ROOT / "tools" / "build.py")], check=True, stdout=subprocess.DEVNULL)
-files = [ROOT / ".htaccess", ROOT / ".user.ini", *sorted(ROOT.glob("*.html"))]
+files = [ROOT / ".htaccess", ROOT / ".user.ini", ROOT / "robots.txt", ROOT / "sitemap.xml",
+         *sorted(ROOT.glob("*.html"))]
 for folder in FOLDERS:
     files += [p for p in sorted((ROOT / folder).rglob("*")) if p.is_file() and p.name != "config.php"]
 

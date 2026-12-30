@@ -169,7 +169,7 @@ p { margin: 0; text-wrap: pretty; }
 .site-nav a:not(.btn):hover::after, .site-nav a[aria-current="page"]:not(.btn)::after { transform: scaleX(1); }
 .nav-toggle { display: none; }
 
-@media (max-width: 920px) {
+@media (max-width: 1080px) {
   .nav-toggle {
     display: inline-flex; align-items: center; justify-content: center;
     width: 44px; height: 44px; background: none; border: 1px solid var(--rule); cursor: pointer;
@@ -369,6 +369,15 @@ p { margin: 0; text-wrap: pretty; }
 .about-body { display: grid; gap: var(--space-4); }
 .about-body .eyebrow { margin-bottom: calc(var(--space-2) - var(--space-4)); }
 @media (max-width: 860px) { .about { grid-template-columns: 1fr; gap: var(--space-8); } .about-media { aspect-ratio: 16 / 9; } }
+
+.contact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-8) var(--space-16); align-items: center; }
+.contact-copy { display: grid; gap: var(--space-4); }
+.contact-copy .eyebrow { margin-bottom: calc(var(--space-2) - var(--space-4)); }
+.contact-list { margin: 0; border-top: 1px solid var(--rule); }
+.contact-list > div { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: var(--space-4); padding-block: var(--space-4); border-bottom: 1px solid var(--rule); }
+.contact-list dt { color: var(--ink-muted); }
+.contact-list dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+@media (max-width: 760px) { .contact { grid-template-columns: 1fr; } }
 
 .cta { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-8); align-items: center; }
 .cta-copy { display: grid; gap: var(--space-4); }
