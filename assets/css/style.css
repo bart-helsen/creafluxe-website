@@ -919,6 +919,8 @@ dialog { border-radius: 0; }
 .page h1 { margin-bottom: var(--space-4); }
 .page h2 { font-size: 24px; line-height: 32px; font-weight: 400; margin-top: var(--space-8); }
 .page ul { margin: 0; padding-left: 1.2em; display: grid; gap: var(--space-2); }
+.model-text { margin: 0; padding: var(--space-4) var(--space-6); border: 1px solid var(--rule); display: grid; gap: var(--space-2); }
+@media print { .site-header, .site-footer { display: none; } .page { padding-block: 0; } }
 
 /* 404: a plate with the numbers cut out */
 .lost .hero-copy h1 em { font-style: normal; }
