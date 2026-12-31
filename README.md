@@ -18,6 +18,7 @@ Korte homepage die doorverwijst, en per taak een eigen pagina:
 | `ladeverdeler.html` | Samensteller ladeverdeler: maat van de lade en wat erin moet, automatische indeling die de klant zelf aanpast |
 | `materialen.html` | Technieken met animaties, overzicht per materiaal, stalen uit de admin-app |
 | `ontwerpgids.html` | Gids voor wie voor het eerst een bestand maakt, met sjabloon om te downloaden |
+| `voorwaarden.html` | Verkoopsvoorwaarden (eerste ontwerp, laten nakijken voor de site live gaat) |
 | `privacy.html`, `bedankt.html` | Privacyverklaring en bedankpagina (zonder JavaScript) |
 | `404.html` | Foutpagina voor een adres dat niet bestaat (`ErrorDocument` in `.htaccess`) |
 
@@ -124,7 +125,7 @@ php -S localhost:8080
 ## Nog te doen
 
 - **Producten**: echte foto's, prijzen en beschrijvingen in `assets/data/producten.json`. Enkel "Gepersonaliseerd doosje, € 35" komt van de huidige site; de andere producten zijn afgeleid van de categorieën en voorbeelden daar.
-- **Teksten nakijken**: materialentabel (o.a. PVC, karton en steen), ontwerpgids (snijlijn ca. 0,2 mm, marge 2 mm, 100 pixels per cm voor foto's), veelgestelde vragen in het atelier, "binnen twee werkdagen", privacyverklaring.
+- **Teksten nakijken**: materialentabel (o.a. PVC, karton en steen), ontwerpgids (snijlijn ca. 0,2 mm, marge 2 mm, 100 pixels per cm voor foto's), veelgestelde vragen in het atelier, "binnen twee werkdagen", privacyverklaring, verkoopsvoorwaarden.
 - Een echte foto van het atelier op de homepage; nu staat er een foto uit de laser (`assets/img/in-de-laser.jpg`).
 - Admin-app: `organizing-wall`, `drawer-organizer` en webshop-bestellingen als eigen soort opnemen, en `aanvraag.json` uit de mailbox offerte@ inlezen.
 - Design system: de extra tokens bovenaan `style.css` (lijnkleuren, tussenmaten, oranje op donker, foutkleur) eventueel toevoegen.
