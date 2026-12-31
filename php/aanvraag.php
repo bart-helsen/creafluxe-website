@@ -233,7 +233,7 @@ if (($_POST['delivery'] ?? '') === '1') {
         'notes' => field('delivery_notes', 300),
     ];
     if ($delivery['street'] === '' || $delivery['postcode'] === '' || $delivery['city'] === '') {
-        respond(false, 'Vul het leveringsadres volledig in, of vink leveren uit.', 422);
+        respond(false, 'Vul het adres volledig in, of vink opsturen uit.', 422);
     }
 }
 
@@ -265,7 +265,7 @@ if (!empty($_FILES['files']['name'][0])) {
         }
         $ext = strtolower(pathinfo($orig, PATHINFO_EXTENSION));
         if (!in_array($ext, ALLOWED_EXT, true)) {
-            respond(false, "\u{201C}$orig\u{201D} is geen ondersteund bestandstype. Gebruik een foto, PDF, SVG, DXF, AI of EPS.", 422);
+            respond(false, "\u{201C}$orig\u{201D} is geen ondersteund bestandstype. Gebruik een foto, PDF, SVG, DXF, DWG, AI of EPS.", 422);
         }
         $files[] = [
             'name' => preg_replace('/[^A-Za-z0-9._-]+/', '_', $orig),
@@ -290,8 +290,8 @@ if ($configuration !== null && $product !== 'box') {
 // --- Build the request text ----------------------------------------------------
 
 $fileList = $files ? implode(', ', array_column($files, 'name')) : 'geen';
-$deliveryText = $delivery === null ? 'Levering: ophalen'
-    : "Levering: aan huis\n{$delivery['street']}\n{$delivery['postcode']} {$delivery['city']}\n{$delivery['country']}"
+$deliveryText = $delivery === null ? 'Levering: ophalen in Houtvenne'
+    : "Levering: opsturen\n{$delivery['street']}\n{$delivery['postcode']} {$delivery['city']}\n{$delivery['country']}"
         . ($delivery['notes'] !== '' ? "\nOpmerking: {$delivery['notes']}" : '');
 $subjectPrefix = 'Nieuwe aanvraag: ';
 // Only the box has a shape the admin app knows (its schema is strict).
@@ -479,7 +479,7 @@ if (!$intakeOk && !$mailOk) {
 $firstName = explode(' ', $name)[0];
 $confirmBody = "Dag $firstName,\n\n"
     . "Bedankt voor je aanvraag bij Creafluxe. Ik heb ze goed ontvangen en bekijk ze zo snel mogelijk. "
-    . "Je hoort binnen twee werkdagen van me" . ($kind === 'webshop' ? " met een bevestiging en de betaalgegevens.\n\n" : " met een voorstel en een prijs.\n\n")
+    . "Je hoort binnen twee werkdagen van me" . ($kind === 'webshop' ? " met een bevestiging en de betaalgegevens.\n\n" : " met een voorstel en een richtprijs.\n\n")
     . "Wat je me stuurde:\n\n$summary\n\n"
     . "Wil je nog iets toevoegen? Antwoord gewoon op deze e-mail.\n\n"
     . "Tot snel,\nCreafluxe\nBring your design to life\n";

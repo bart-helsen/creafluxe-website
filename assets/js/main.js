@@ -153,7 +153,7 @@
       // Delivery address only counts when delivery is ticked.
       if (el.delivery && el.delivery.checked) {
         ["street", "postcode", "city"].forEach(function (key) {
-          if (el[key] && !el[key].value.trim()) bad(el[key], "Vul dit veld in voor de levering.");
+          if (el[key] && !el[key].value.trim()) bad(el[key], "Vul dit veld in om het te laten opsturen.");
         });
       }
       form.querySelectorAll('input[type="file"]').forEach(function (files) {

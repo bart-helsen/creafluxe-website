@@ -58,7 +58,7 @@
       .then(function (res) { return res.json().catch(function () { return { ok: false }; }); })
       .then(function (data) {
         if (data.ok) {
-          setStatus("Bedankt! Je aanvraag is verstuurd. Je krijgt zo dadelijk een bevestiging per e-mail, en binnen twee werkdagen een prijs.", "success");
+          setStatus("Bedankt! Je aanvraag is verstuurd. Je krijgt zo dadelijk een bevestiging per e-mail, en binnen twee werkdagen een richtprijs.", "success");
         } else {
           submitBtn.disabled = false;
           setStatus(data.error || "Versturen is niet gelukt. Probeer het opnieuw of mail naar offerte@creafluxe.be.", "error");

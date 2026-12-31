@@ -12,13 +12,36 @@
   var dialog = document.getElementById("mat-dialog");
   var zoom = document.getElementById("mat-zoom");
 
-  var EXPLAIN = {
-    RAW: "Het materiaal zoals het binnenkomt.",
-    ENGRAVE_VECTOR: "De laser volgt lijnen en contouren, ideaal voor tekst en logo's.",
-    ENGRAVE_BITMAP: "Gevulde vlakken en foto's, punt per punt gebrand.",
-    SCORE: "Een lichte lijn zonder door te snijden, bijvoorbeeld voor plooilijnen.",
-    CUT: "Helemaal doorgesneden, met een nette rand."
+  // The same names and descriptions as the technique cards on this page. The admin app uses the
+  // names of the laser software (vectorgravure, bitmapgravure, gescoord); visitors only see these.
+  var TECHNIQUES = {
+    RAW: ["Onbewerkt", "Het materiaal zoals het binnenkomt."],
+    ENGRAVE_VECTOR: ["Vlakgraveren", "Een gevuld vlak, lijn per lijn gebrand. Voor tekst, logo's en gevulde tekeningen."],
+    ENGRAVE_BITMAP: ["Fotograveren", "Een foto in fijne puntjes, met grijstinten."],
+    SCORE: ["Lijngraveren", "Een fijne lijn zonder door te snijden. Voor contouren en plooilijnen."],
+    CUT: ["Snijden", "Helemaal doorgesneden, met een nette rand."]
   };
+  var CATEGORIES = { "Hout": "Hout en MDF", "Kunststof": "Acryl" };
+
+  // One name per material on the whole site, whatever it is called in the admin app.
+  function siteName(name) {
+    if (/\bmdf\b/i.test(name) && /uncoated|onbehandeld/i.test(name)) return "MDF";
+    var acrylic = /^(.*?)\s*(?:plexiglas|acryl(?:aat)?)$/i.exec(name);
+    if (acrylic) return "Acryl (plexiglas)" + (acrylic[1] ? ", " + acrylic[1].toLowerCase() : "");
+    return name;
+  }
+
+  function useSiteWords(list) {
+    list.forEach(function (m) {
+      m.name = siteName(m.name);
+      if (m.categoryLabel === "Kunststof" && !/acryl/i.test(m.name)) return;   // another plastic keeps its own label
+      m.categoryLabel = CATEGORIES[m.categoryLabel] || m.categoryLabel;
+    });
+    list.forEach(function (m) {
+      m.operations.forEach(function (op) { if (TECHNIQUES[op.operation]) op.label = TECHNIQUES[op.operation][0]; });
+    });
+    return list;
+  }
 
   var materials = [];
   var activeCategory = "";
@@ -93,6 +116,7 @@
         var img = el("img");
         img.src = c.thumb;
         img.alt = "";
+        img.width = img.height = 520;
         img.loading = "lazy";
         img.decoding = "async";
         fig.appendChild(img);
@@ -141,10 +165,11 @@
         var img = el("img");
         img.src = s.thumb;
         img.alt = op.label + " op " + m.name;
+        img.width = img.height = 520;
         img.decoding = "async";
         b.appendChild(img);
         b.appendChild(el("strong", "mat-photo-name", op.label));
-        if (EXPLAIN[op.operation]) b.appendChild(el("span", "mat-photo-explain", EXPLAIN[op.operation]));
+        if (TECHNIQUES[op.operation]) b.appendChild(el("span", "mat-photo-explain", TECHNIQUES[op.operation][1]));
         var meta = [s.caption, s.machine ? "Gemaakt met " + s.machine : ""].filter(Boolean).join(" · ");
         if (meta) b.appendChild(el("span", "caption", meta));
         b.addEventListener("click", function () {
@@ -216,7 +241,7 @@
     statusEl.textContent = "";
     statusEl.appendChild(document.createTextNode(message + " "));
     var a = el("a", null, "Start met je idee");
-    a.href = "atelier.html#aanvraag";
+    a.href = "atelier.html";
     statusEl.appendChild(a);
     statusEl.appendChild(document.createTextNode(" en ik adviseer je graag een materiaal."));
   }
@@ -227,7 +252,7 @@
       return r.json();
     })
     .then(function (data) {
-      materials = (data && data.materials) || [];
+      materials = useSiteWords((data && data.materials) || []);
       if (!materials.length) {
         showEmpty("De stalen komen er binnenkort aan.");
         return;

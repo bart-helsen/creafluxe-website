@@ -10,7 +10,7 @@ description: Creafluxe snijdt en graveert jouw idee in hout, acryl, leder en mee
         <div class="hero-copy">
           <p class="eyebrow">Bring your design to life</p>
           <h1 class="display-xl">Jouw idee, op maat <em>gesneden</em> en gegraveerd.</h1>
-          <p class="lead">Kom langs met een schets, een foto of gewoon een idee. Samen werken we het uit tot een stuk in hout, acryl, leder of karton dat je kunt vastnemen.</p>
+          <p class="lead">Een schets, een foto of gewoon een idee is genoeg om te starten. Samen werken we het uit tot een stuk in hout, acryl, leder of karton dat je kunt vastnemen.</p>
           <div class="btn-row">
             <a class="btn" href="atelier.html">Start met je idee</a>
             <a class="btn btn-ghost" href="realisaties.html">Bekijk wat ik al maakte</a>
@@ -18,7 +18,7 @@ description: Creafluxe snijdt en graveert jouw idee in hout, acryl, leder en mee
         </div>
         <figure class="hero-visual">
 {{> hero-cutfile}}
-          <figcaption class="caption">Snijplan · 3 mm MDF · 600 × 400 mm · 38 onderdelen</figcaption>
+          <figcaption class="caption">Snijplan verfpotstandaard · 3 mm MDF · 500 × 250 mm · 23 onderdelen</figcaption>
         </figure>
       </div>
     </section>
@@ -36,7 +36,7 @@ description: Creafluxe snijdt en graveert jouw idee in hout, acryl, leder en mee
               <svg class="path-icon" viewBox="0 0 56 56" aria-hidden="true"><path d="M10 44 L14 34 L38 10 L46 18 L22 42 Z"/><path d="M34 14 L42 22"/><path class="accent" d="M10 44 L22 42"/><path class="accent" d="M30 46 H48"/></svg>
               <p class="tag">Atelier</p>
               <h3>Ik heb een eigen idee</h3>
-              <p>Een schets, een logo of een afgewerkt bestand. Stuur het door en je krijgt een voorstel met prijs.</p>
+              <p>Een schets, een logo of een afgewerkt bestand. Stuur het door en je krijgt een voorstel met richtprijs.</p>
               <span class="link-arrow">Vraag een offerte</span>
             </a>
           </li>
@@ -90,15 +90,14 @@ description: Creafluxe snijdt en graveert jouw idee in hout, acryl, leder en mee
     </section>
 
     <!-- Techniques -->
-    <section class="section band-alt">
-      <div class="container">
-        <header class="section-head">
+    <section class="section-tight band-alt">
+      <div class="container cta">
+        <div class="cta-copy">
           <p class="eyebrow">Technieken</p>
-          <h2>Drie lasers, vier manieren van werken</h2>
-          <p class="section-intro">Het verschil zit in hoe diep de laser gaat en of hij een lijn volgt of een vlak vult.</p>
-        </header>
-{{> techniques}}
-        <p class="section-foot"><a class="link-arrow" href="materialen.html">Bekijk materialen en echte stalen</a></p>
+          <h2>Snijden, lijngraveren, vlakgraveren en fotograveren</h2>
+          <p class="section-intro">Drie lasers, vier manieren van werken. Bekijk wat elke techniek doet en op welk materiaal ze past.</p>
+        </div>
+        <a class="link-arrow" href="materialen.html#technieken">Bekijk de technieken</a>
       </div>
     </section>
 
@@ -111,20 +110,20 @@ description: Creafluxe snijdt en graveert jouw idee in hout, acryl, leder en mee
         </header>
         <article class="case">
           <figure class="case-media marks reveal">
-            <img src="assets/img/project-you-wandlogo.jpg" alt="Het wandlogo van Project You in geel en zwart op de gevel boven de ingang" width="1200" height="900" loading="lazy">
+            {{foto: assets/img/project-you-wandlogo.jpg | Het wandlogo van Project You in geel en zwart op de gevel boven de ingang | (max-width: 860px) calc(100vw - 90px), 540px}}
           </figure>
           <div class="case-body">
-            <p class="tag">Wanddecoratie</p>
+            <p class="tag">Bedrijf</p>
             <h3>Project You aan de gevel</h3>
             <p>Elke letter en elk deel van het logo is apart gesneden en stuk voor stuk op de gevel gemonteerd.</p>
           </div>
         </article>
         <article class="case">
           <figure class="case-media marks reveal">
-            <img src="assets/img/verfpotstandaard.jpg" alt="Verfpotstandaard in MDF met vier rijen van elf vakjes, schuin van voren gezien" width="1200" height="900" loading="lazy">
+            {{foto: assets/img/verfpotstandaard.jpg | Verfpotstandaard in MDF met vier rijen van elf vakjes, schuin van voren gezien | (max-width: 860px) calc(100vw - 90px), 540px}}
           </figure>
           <div class="case-body">
-            <p class="tag">Maatwerk · MDF</p>
+            <p class="tag">Op maat</p>
             <h3>Verfpotstandaard voor 88 potjes</h3>
             <p>Het begon met een 3D-model van een standaard voor Revell-verfpotjes. Ik vertaalde het naar MDF en maakte het groter: twee standaards met elk 44 vakjes, en bovenaan een bakje met twee gaten voor penselen. Alles past in elkaar met pen-en-gatverbindingen, gelijmd en zonder schroeven.</p>
             <dl class="specs">
@@ -148,8 +147,8 @@ description: Creafluxe snijdt en graveert jouw idee in hout, acryl, leder en mee
         <div class="teaser reveal" style="--d:0">
           <div>
             <p class="eyebrow">Materialen</p>
-            <h2>Zie hoe elk materiaal eruitziet</h2>
-            <p>Echte stalen van 10 × 10 cm: onbewerkt, gegraveerd, gescoord en gesneden, naast elkaar te vergelijken.</p>
+            <h2>Vergelijk echte stalen</h2>
+            <p>Echte stalen van hout, MDF en acryl: onbewerkt, gegraveerd en gesneden, naast elkaar te vergelijken.</p>
           </div>
           <a class="link-arrow" href="materialen.html">Bekijk de materialen</a>
         </div>
@@ -167,11 +166,11 @@ description: Creafluxe snijdt en graveert jouw idee in hout, acryl, leder en mee
     <!-- About -->
     <section class="section">
       <div class="container about">
-        <img class="about-media" src="assets/img/in-de-laser.jpg" alt="Een houten tapasplank met logo en mascotte in de laser, net na het graveren" width="1000" height="750" loading="lazy">
+        {{foto: assets/img/in-de-laser.jpg | Een houten tapasplank met logo en mascotte in de laser, net na het graveren | (max-width: 860px) calc(100vw - 40px), 430px | about-media}}
         <div class="about-body">
           <p class="eyebrow">Over mij</p>
           <h2>Eén atelier, één aanspreekpunt</h2>
-          <p class="lead">Creafluxe is een eenmanszaak. Wie een vraag stelt, spreekt met de persoon die het ontwerp maakt en achter de laser staat.</p>
+          <p class="lead">Ik ben Bart Helsen. Creafluxe is mijn eenmanszaak in Houtvenne: wie een vraag stelt, spreekt met de persoon die het ontwerp maakt en achter de laser staat.</p>
           <p class="lead">Daardoor kan ik meedenken van het eerste idee tot de laatste afwerking: een cadeau dat nergens anders te koop is, een onderdeel dat niet meer bestaat of een ontwerp dat al lang in een schuif ligt.</p>
         </div>
       </div>
