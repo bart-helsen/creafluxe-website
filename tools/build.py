@@ -17,9 +17,13 @@ A page starts with a small block of settings:
     scripts: assets/js/a.js, assets/js/b.js   (extra scripts; optional)
     head: <script ...></script>  (extra line for <head>; optional)
     sitemap: no                  (keep the page out of sitemap.xml; optional, noindex pages stay out anyway)
+    image: assets/img/delen/x.jpg   (picture for a shared link, 1200 x 630; optional, see SHARE_IMAGE)
+    absolute: yes                (links start with "/": for the 404 page, shown at any address; optional)
     -->
 
 Inside a page, {{> name}} inserts src/partials/name (with or without extension).
+{{foto: file.jpg | alt text | sizes | class}} inserts a photo with its smaller web versions
+(tools/photos.py); "sizes" tells the browser how wide the photo is shown, "class" is optional.
 
 The realisations live in assets/data/realisaties.json ("show": false hides one). Inside a
 page, {{realisaties}} inserts all cards, {{realisaties-home}} the ones with "home": true and
@@ -29,13 +33,17 @@ import html as htmllib
 import json
 import pathlib
 import re
+import struct
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
-VERSION = "22"   # raise when CSS or JS changes, so browsers fetch the new files
+VERSION = "23"   # raise when CSS or JS changes, so browsers fetch the new files
 
 SITE = "https://creafluxe.be/"   # the live address, for sitemap.xml and the details for Google
+
+# Picture shown when somebody shares a link (WhatsApp, Facebook, LinkedIn): 1200 x 630 JPG.
+SHARE_IMAGE = "assets/img/delen/creafluxe.jpg"
 
 # Company details in the footer (required on a Belgian business site), in the contact block on the
 # home page and in the details for Google. An empty value is left out of the footer.
@@ -70,13 +78,15 @@ HEAD = """<!doctype html>
   <title>{title}</title>
   <meta name="description" content="{description}">
   <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <link rel="preload" href="assets/fonts/Manrope-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/style.css?v={v}">
   <meta property="og:title" content="{title}">
   <meta property="og:description" content="{description}">
   <meta property="og:type" content="website">
-  <script>document.documentElement.classList.add("js");</script>
+{share}  <script>document.documentElement.classList.add("js");</script>
 {head}  <script defer src="assets/js/main.js?v={v}"></script>
 {scripts}</head>
 <body>
@@ -110,7 +120,7 @@ FOOT = """
         </div>
         <div>
           <p class="footer-label">Weten</p>
-          <p><a href="materialen.html">Materialen</a><br><a href="ontwerpgids.html">Ontwerpgids</a><br><a href="privacy.html">Privacy</a></p>
+          <p><a href="materialen.html">Materialen</a><br><a href="ontwerpgids.html">Ontwerpgids</a><br><a href="atelier.html#vragen">Veelgestelde vragen</a><br><a href="privacy.html">Privacy</a></p>
         </div>
         <div>
           <p class="footer-label">Contact</p>
@@ -194,21 +204,66 @@ def sitemap(names):
     print("built sitemap.xml")
 
 
+# How wide a photo is shown: on the realisations page (3 columns) and on the home page (4 columns).
+CARD_SIZES = "(max-width: 520px) calc(100vw - 40px), (max-width: 1000px) calc(50vw - 32px), 357px"
+CARD_SIZES_HOME = "(max-width: 520px) calc(100vw - 40px), (max-width: 1000px) calc(50vw - 32px), 262px"
+
+
 def realisations():
     data = json.loads((ROOT / "assets" / "data" / "realisaties.json").read_text(encoding="utf-8"))
     return [r for r in data["realisaties"] if r.get("show")]
+
+
+def jpg_size(path):
+    """Width and height from the header of a JPG (no packages needed)."""
+    data = path.read_bytes()
+    i = 2
+    while i < len(data):
+        marker, length = data[i + 1], struct.unpack(">H", data[i + 2:i + 4])[0]
+        if 0xC0 <= marker <= 0xCF and marker not in (0xC4, 0xC8, 0xCC):
+            height, width = struct.unpack(">HH", data[i + 5:i + 9])
+            return width, height
+        i += 2 + length
+    sys.exit(f"no size found in {path}")
+
+
+def photo(src, alt, sizes, cls="", first=False):
+    """An <img> with the web versions from tools/photos.py; the browser picks the smallest that is sharp enough.
+    first=True: the photo is in view when the page opens, so it must not wait."""
+    path = ROOT / src
+    width, height = jpg_size(path)
+    copies = sorted((int(p.stem.rsplit("-", 1)[1]), p.name) for p in path.parent.glob(f"{path.stem}-*.webp")
+                    if p.stem[len(path.stem) + 1:].isdigit())
+    if not copies:
+        print(f"  no web versions of {src}: run python tools/photos.py")
+    folder = src.rsplit("/", 1)[0]
+    srcset = ", ".join(f"{folder}/{name} {w}w" for w, name in copies)
+    out = f'<img src="{src}"'
+    if cls:
+        out = f'<img class="{cls}" src="{src}"'
+    if srcset:
+        out += f' srcset="{srcset}" sizes="{sizes}"'
+    out += f' alt="{htmllib.escape(alt, quote=True)}" width="{width}" height="{height}"'
+    return out + (' fetchpriority="high">' if first else ' loading="lazy">')
+
+
+def fill_photos(text):
+    def one(match):
+        parts = [p.strip() for p in match.group(1).split("|")]
+        return photo(*parts)
+    return re.sub(r"\{\{foto:([^}]+)\}\}", one, text)
 
 
 def euro(value):
     return f"{value:.2f}".replace(".", ",").replace(",00", "")
 
 
-def realisation_card(r, heading, full):
+def realisation_card(r, heading, full, first=False):
     e = lambda key: htmllib.escape(r[key], quote=True)
     ask = f'atelier.html?zoals={r["id"]}#aanvraag'
     out = [
         '          <li class="work-card">',
-        f'            <figure class="work-media"><img src="{e("image")}" alt="{e("alt")}" width="960" height="720" loading="lazy"></figure>',
+        f'            <figure class="work-media">{photo(r["image"], r["alt"], CARD_SIZES if full else CARD_SIZES_HOME, first=first)}</figure>',
         f'            <p class="tag">{e("tag")}</p>',
         f'            <{heading}>{e("name")}</{heading}>',
         f'            <p>{e("text")}</p>',
@@ -216,7 +271,9 @@ def realisation_card(r, heading, full):
     if full:
         out.append(f'            <p class="work-spec">{e("material")}</p>')
         if r.get("price"):
-            out.append(f'            <p class="work-price">Vanaf € {euro(r["price"])} per stuk</p>')
+            out.append(f'            <p class="work-price">Vanaf € {euro(r["price"])} per stuk <small>incl. btw</small></p>')
+        elif r.get("priceText"):
+            out.append(f'            <p class="work-price">{e("priceText")} <small>incl. btw</small></p>')
     out.append(f'            <p class="work-actions"><a class="link-arrow" href="{ask}" aria-label="Zoiets voor mij: {e("name")}">Zoiets voor mij</a>')
     if full and r.get("link"):
         out[-1] += f'<a href="{r["link"]["href"]}">{htmllib.escape(r["link"]["label"])}</a>'
@@ -228,13 +285,13 @@ def realisation_card(r, heading, full):
 def realisation_choice(r):
     e = lambda key: htmllib.escape(r[key], quote=True)
     return (f'                <label class="choice pick"><input type="radio" name="example" value="{r["id"]}">'
-            f'<span><img src="{e("image")}" alt="" width="960" height="720" loading="lazy"><strong>{e("name")}</strong></span></label>')
+            f'<span>{photo(r["image"], "", "150px")}<strong>{e("name")}</strong></span></label>')
 
 
 def fill_realisations(text):
     items = realisations()
     blocks = {
-        "{{realisaties}}": lambda: "\n".join(realisation_card(r, "h2", True) for r in items),
+        "{{realisaties}}": lambda: "\n".join(realisation_card(r, "h2", True, first=i == 0) for i, r in enumerate(items)),
         "{{realisaties-home}}": lambda: "\n".join(realisation_card(r, "h3", False) for r in items if r.get("home")),
         "{{realisaties-keuze}}": lambda: "\n".join(realisation_choice(r) for r in items),
     }
@@ -242,6 +299,24 @@ def fill_realisations(text):
         if mark in text:
             text = text.replace(mark, make())
     return text
+
+
+def share_tags(name, meta):
+    """The fixed address of the page (canonical) and the picture for a shared link."""
+    if "noindex" in meta.get("head", ""):
+        return ""
+    address = SITE + ("" if name == "index.html" else name)
+    image = meta.get("image", SHARE_IMAGE)
+    if jpg_size(ROOT / image) != (1200, 630):
+        sys.exit(f"{image}: a share image must be 1200 x 630")
+    return (f'  <meta property="og:url" content="{address}">\n'
+            f'  <meta property="og:image" content="{SITE}{image}">\n'
+            '  <meta property="og:image:width" content="1200">\n'
+            '  <meta property="og:image:height" content="630">\n'
+            '  <meta property="og:site_name" content="Creafluxe">\n'
+            '  <meta property="og:locale" content="nl_BE">\n'
+            '  <meta name="twitter:card" content="summary_large_image">\n'
+            f'  <link rel="canonical" href="{address}">\n')
 
 
 def build(page):
@@ -254,7 +329,7 @@ def build(page):
         key, _, value = line.partition(":")
         meta[key.strip()] = value.strip()
     body = re.sub(r"\{\{>\s*([^}]+)\}\}", partial, text[m.end():])
-    body = fill_contact(fill_realisations(body))
+    body = fill_photos(fill_contact(fill_realisations(body)))
 
     nav = "".join(
         '        <a href="{0}"{2}>{1}</a>\n'.format(href, label, ' aria-current="page"' if meta.get("nav") == key else "")
@@ -267,8 +342,10 @@ def build(page):
     head = ("  " + meta["head"] + "\n") if meta.get("head") else ""
     if page.name == "index.html":
         head += business_details(meta["description"])
-    html = HEAD.format(source=page.name, title=meta["title"], description=meta["description"],
+    html = HEAD.format(source=page.name, title=meta["title"], description=meta["description"], share=share_tags(page.name, meta),
                        v=VERSION, nav=nav, scripts=scripts, head=head) + body.rstrip("\n") + "\n" + footer()
+    if meta.get("absolute") == "yes":
+        html = re.sub(r'(href|src)="(?:\./)?(?=assets/|favicon\.ico|#contact|"|[a-z0-9-]+\.html)', r'\1="/', html)
     (ROOT / page.name).write_text(html, encoding="utf-8", newline="\n")
     print("built", page.name)
     return meta.get("sitemap") != "no" and "noindex" not in meta.get("head", "")

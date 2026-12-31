@@ -53,8 +53,8 @@ scripts: assets/js/aanvraag.js
           <p>Vul in wat je al weet, de rest zoeken we samen uit. De eerste offerte is gratis en vrijblijvend. Je krijgt een duidelijk overzicht van de mogelijkheden met een richtprijs. Is er extra tekenwerk nodig, dan spreken we die prijs vooraf af.</p>
           <ul class="checklist">
             <li>Antwoord binnen twee werkdagen</li>
-            <li>Een schets of foto volstaat, een afgewerkt bestand geeft de scherpste prijs</li>
-            <li>Ophalen of laten leveren</li>
+            <li>Een schets of foto volstaat, een afgewerkt bestand geeft de scherpste richtprijs</li>
+            <li>Ophalen in Houtvenne of laten opsturen</li>
           </ul>
           <p class="muted">Liever mailen? <a href="mailto:offerte@creafluxe.be">offerte@creafluxe.be</a></p>
         </div>
@@ -187,7 +187,7 @@ scripts: assets/js/aanvraag.js
             </div>
             <div class="field check">
               <input id="f-delivery" name="delivery" type="checkbox" value="1">
-              <label for="f-delivery">Ik wil het laten leveren. <span class="optional">De leveringskost staat in de offerte.</span></label>
+              <label for="f-delivery">Ik wil het laten opsturen. <span class="optional">De verzendkost staat in de offerte.</span></label>
             </div>
             <div id="delivery-address" class="form" hidden>
               <div class="field">
@@ -209,7 +209,7 @@ scripts: assets/js/aanvraag.js
                 </div>
               </div>
               <div class="field">
-                <label for="f-delivery-notes">Opmerking bij de levering <span class="optional">(optioneel)</span></label>
+                <label for="f-delivery-notes">Opmerking bij de verzending <span class="optional">(optioneel)</span></label>
                 <input id="f-delivery-notes" name="delivery_notes" type="text" maxlength="300">
               </div>
             </div>
@@ -225,14 +225,14 @@ scripts: assets/js/aanvraag.js
           <div class="form-actions">
             <button class="btn btn-ghost" type="button" data-wizard-back hidden>Vorige</button>
             <button class="btn" type="button" data-wizard-next hidden>Volgende</button>
-            <button class="btn" type="submit">Vraag offerte aan</button>
+            <button class="btn" type="submit">Vraag een offerte</button>
             <p class="form-status" role="status" aria-live="polite"></p>
           </div>
         </form>
         <div class="form-panel wizard-done" hidden>
           <p class="eyebrow">Verstuurd</p>
           <h3 tabindex="-1">Bedankt, ik heb je aanvraag goed ontvangen.</h3>
-          <p>Je krijgt zo dadelijk een bevestiging per e-mail, met alles wat je invulde. Binnen twee werkdagen hoor je van me met een voorstel en een prijs.</p>
+          <p>Je krijgt zo dadelijk een bevestiging per e-mail, met alles wat je invulde. Binnen twee werkdagen hoor je van me met een voorstel en een richtprijs.</p>
           <div class="btn-row">
             <a class="btn" href="realisaties.html">Bekijk de realisaties</a>
             <button class="btn btn-ghost" type="button" data-wizard-again>Nog een aanvraag</button>
@@ -243,7 +243,7 @@ scripts: assets/js/aanvraag.js
     </section>
 
     <!-- Questions -->
-    <section class="section">
+    <section id="vragen" class="section">
       <div class="container container-narrow">
         <header class="section-head">
           <p class="eyebrow">Goed om te weten</p>
@@ -265,6 +265,14 @@ scripts: assets/js/aanvraag.js
           <details>
             <summary>Kan ik één stuk laten maken?</summary>
             <p>Ja. Het meeste werk in het atelier is een enkel stuk of een kleine reeks.</p>
+          </details>
+          <details>
+            <summary>Hoe en wanneer betaal ik?</summary>
+            <p>Je krijgt eerst een richtprijs. Is het ontwerp klaar, dan stuur ik je een voorbeeld met de definitieve prijs. Keur je dat goed, dan betaal je en begin ik eraan.</p>
+          </details>
+          <details>
+            <summary>Hoe krijg ik mijn stuk?</summary>
+            <p>Je haalt het gratis af in Houtvenne, op afspraak, of ik stuur het op met bpost. De verzendkost hangt af van de grootte en het gewicht en staat in de offerte.</p>
           </details>
           <details>
             <summary>Wat gebeurt er met mijn bestanden?</summary>

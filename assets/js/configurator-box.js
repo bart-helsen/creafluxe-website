@@ -633,7 +633,7 @@
   // The font choices, each in its own font.
   Object.keys(FONTS).forEach(function (key) {
     var label = document.createElement("label"), input = document.createElement("input"), span = document.createElement("span");
-    input.type = "radio"; input.name = "font"; input.value = key; input.checked = key === "standard";
+    input.type = "radio"; input.name = "font"; input.value = key; input.defaultChecked = key === "standard";
     span.textContent = FONTS[key][2];
     span.style.fontFamily = FONTS[key][0];
     span.style.fontWeight = FONTS[key][1];
@@ -643,12 +643,47 @@
 
   form.addEventListener("input", render);
   form.addEventListener("change", render);
-  ["c-w", "c-d", "c-h"].forEach(function (id) {
-    $(id).addEventListener("blur", function () {
-      var s = innerSize();
-      $("c-w").value = s.w; $("c-d").value = s.d; $("c-h").value = s.h;
-      render();
-    });
+
+  // Own size outside the limits: say so, never change the number without a word.
+  var SIZE_FIELDS = [["c-w", "w", "breedte"], ["c-d", "d", "diepte"], ["c-h", "h", "hoogte"]];
+  function sizeProblems(onlyTooBig) {
+    if (radio("size") !== "custom") return [];
+    return SIZE_FIELDS.map(function (f) {
+      var typed = $(f[0]).value.trim(), v = Number(typed), lim = LIMITS[f[1]];
+      if (typed !== "" && v > lim[1]) return { field: $(f[0]), text: "Een " + f[2] + " van " + typed + " mm is te groot: het maximum is " + lim[1] + " mm." };
+      if (!onlyTooBig && (typed === "" || !(v >= lim[0]))) return { field: $(f[0]), text: "De " + f[2] + " is minstens " + lim[0] + " mm." };
+      return null;
+    }).filter(Boolean);
+  }
+  function showSizeProblems(problems, corrected) {
+    var note = $("size-note");
+    SIZE_FIELDS.forEach(function (f) { $(f[0]).removeAttribute("aria-invalid"); });
+    problems.forEach(function (p) { if (!corrected) p.field.setAttribute("aria-invalid", "true"); });
+    note.textContent = problems.map(function (p) { return p.text; }).join(" ");
+    if (problems.length) {
+      note.appendChild(document.createTextNode(corrected ? " Ik heb de maat aangepast. Groter of kleiner nodig? " : " Groter nodig? "));
+      var a = document.createElement("a");
+      a.href = "atelier.html#aanvraag";
+      a.textContent = "Beschrijf je doos in het atelier";
+      note.appendChild(a);
+      note.appendChild(document.createTextNode("."));
+    }
+    note.hidden = !problems.length;
+  }
+  var correctedAt = 0;
+  function correctSizes() {
+    var problems = sizeProblems(false), s = innerSize();
+    if (radio("size") === "custom") { $("c-w").value = s.w; $("c-d").value = s.d; $("c-h").value = s.h; }
+    if (problems.length) { showSizeProblems(problems, true); correctedAt = Date.now(); }
+    render();
+    return problems;
+  }
+  SIZE_FIELDS.forEach(function (f) {
+    $(f[0]).addEventListener("input", function () { showSizeProblems(sizeProblems(true), false); });
+    $(f[0]).addEventListener("change", correctSizes);
+  });
+  form.querySelectorAll('input[name="size"]').forEach(function (r) {
+    r.addEventListener("change", function () { showSizeProblems([], false); });
   });
   // The picture is shrunk to a data URL: small enough to redraw quickly, and usable
   // inside the lid drawing that becomes the 3D texture (blob: links are not).
@@ -767,7 +802,7 @@
     $("lid-toggle").textContent = isBook() ? (open ? "Sluit boek" : "Open boek") : (open ? "Sluit deksel" : "Open deksel");
   }
   $("lid-toggle").addEventListener("click", function () {
-    if (!viewer) return;
+    if (!viewer) { openWhenReady = true; load3d(); return; }
     viewer.setOpen(!viewer.isOpen());
     syncLidButton();
   });
@@ -777,14 +812,17 @@
     $("preview-3d").hidden = true;
     showView("lid");
   }
-  if (!window.WebGLRenderingContext) {
-    no3d();
-  } else {
-    $("tab-3d").hidden = false;
+  // The 3D part is heavy (three.js), so it only loads once the visitor does something: a tap, a scroll, a key, or the
+  // mouse over the preview. Until then a picture of the standard box stands in its place (assets/img/doos-3d.webp).
+  var openWhenReady = false, asked3d = false;
+  var WAKE = ["pointerdown", "touchstart", "wheel", "scroll", "keydown"];
+  function load3d() {
+    if (asked3d) return;
+    asked3d = true;
+    WAKE.forEach(function (type) { window.removeEventListener(type, load3d); });
     import(new URL("assets/js/box-3d.js" + assetVersion, document.baseURI).href)
       .then(function (mod) {
         viewer = mod.createViewer($("preview-3d"));
-        $("preview-3d-loading").hidden = true;
         // Only draw while the 3D view is on screen.
         if ("IntersectionObserver" in window) {
           new IntersectionObserver(function (entries) {
@@ -794,12 +832,53 @@
         }
         if (view === "3d") viewer.start();
         render();
+        if (openWhenReady) { viewer.setOpen(true); syncLidButton(); }
+        // The picture goes once the real box, with its engraving, has been drawn.
+        setTimeout(function () { $("preview-3d-poster").hidden = true; }, 350);
       })
       .catch(function (err) {
         if (window.console) console.warn("3D preview not available:", err);
         no3d();
       });
   }
+  if (!window.WebGLRenderingContext) {
+    no3d();
+  } else {
+    $("tab-3d").hidden = false;
+    WAKE.forEach(function (type) { window.addEventListener(type, load3d, { passive: true }); });
+    $("preview-3d").addEventListener("pointerenter", load3d);
+    form.addEventListener("change", load3d);
+    // Back to this page with other choices still filled in: the picture would be wrong.
+    window.addEventListener("pageshow", function () {
+      var changed = Array.prototype.some.call(form.elements, function (f) {
+        if (f.type === "radio" || f.type === "checkbox") return f.checked !== f.defaultChecked;
+        if (f.tagName === "SELECT") return Array.prototype.some.call(f.options, function (o) { return o.selected !== o.defaultSelected; }) && f.selectedIndex > 0;
+        return /^(number|text)$/.test(f.type) && f.name !== "website" && f.value !== f.defaultValue;
+      });
+      if (changed) { render(); load3d(); }
+    });
+  }
+
+  // Phone: once the preview scrolls away, keep a small one under the header while the visitor is choosing.
+  (function () {
+    var stage = $("preview-stage"), small = $("preview-view"), steps = form.querySelectorAll(".config-step");
+    var contact = steps[steps.length - 1], header = document.querySelector(".site-header"), phone = window.matchMedia("(max-width: 900px)");
+    var waiting = false;
+    function check() {
+      waiting = false;
+      var top = Math.max(0, header.getBoundingClientRect().bottom);
+      var on = phone.matches && window.innerHeight >= 560 && stage.getBoundingClientRect().bottom < top + 40 &&
+        contact.getBoundingClientRect().top > window.innerHeight * 0.8;
+      if (on === small.classList.contains("is-small")) return;
+      stage.style.height = on ? stage.offsetHeight + "px" : "";
+      small.style.top = on ? top + "px" : "";
+      small.classList.toggle("is-small", on);
+      document.documentElement.style.scrollPaddingTop = on ? top + 160 + "px" : "";
+    }
+    function plan() { if (!waiting) { waiting = true; requestAnimationFrame(check); } }
+    window.addEventListener("scroll", plan, { passive: true });
+    window.addEventListener("resize", plan);
+  })();
   // Fonts change text widths: draw again once they are in.
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
   render();
@@ -845,7 +924,14 @@
 
   form.addEventListener("submit", function (e) {
     e.preventDefault();
-    render();
+    // Straight from a size field (Enter, or a click on the button) the size may only just have been corrected:
+    // don't send that before the visitor could read it.
+    correctSizes();
+    if (Date.now() - correctedAt < 600) {
+      $("size-note").scrollIntoView({ block: "center" });
+      setStatus("Ik heb de maat van je doos aangepast. Kijk ze na en verstuur opnieuw.", "error");
+      return;
+    }
     var c = readConfig();
     if (!validate(c)) { setStatus("Controleer de gemarkeerde velden.", "error"); return; }
     $("c-configuration").value = JSON.stringify(c);
@@ -856,7 +942,7 @@
       .then(function (res) { return res.json().catch(function () { return { ok: false }; }); })
       .then(function (data) {
         if (data.ok) {
-          setStatus("Bedankt! Je aanvraag is verstuurd. Je krijgt zo dadelijk een bevestiging per e-mail, en binnen twee werkdagen een prijs.", "success");
+          setStatus("Bedankt! Je aanvraag is verstuurd. Je krijgt zo dadelijk een bevestiging per e-mail, en binnen twee werkdagen een richtprijs.", "success");
         } else {
           submitBtn.disabled = false;
           setStatus(data.error || "Versturen is niet gelukt. Probeer het opnieuw of mail naar offerte@creafluxe.be.", "error");

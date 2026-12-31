@@ -10,24 +10,58 @@
   # for "/" Apache itself tries index.php first, so a RedirectMatch here sends the home page to itself.
   RewriteCond %{THE_REQUEST} ^[A-Z]+\s/index\.php[?\s]
   RewriteRule ^index\.php$ / [R=301,L]
+
+  # The webshop is not on the live site (tools/package.py leaves it out). Where the page is missing, its address
+  # goes to the realisations. Temporary (302): it may come back.
+  RewriteCond %{DOCUMENT_ROOT}/webshop.html !-f
+  RewriteRule ^webshop\.html$ /realisaties.html [R=302,L]
+
+  # Every page also works without .html: /realisaties goes to /realisaties.html.
+  RewriteCond %{REQUEST_URI} !^/(webshop|404|bedankt|index)/?$
+  RewriteCond %{DOCUMENT_ROOT}/$1.html -f
+  RewriteRule ^([a-z0-9-]+)/?$ /$1.html [R=301,L]
+</IfModule>
+
+ErrorDocument 404 /404.html
+# Don't tell visitors which server software runs here.
+ServerSignature Off
+
+# Security headers. Cloudflare may add its own Content-Security-Policy on top; both then apply.
+<IfModule mod_headers.c>
+  # Browsers keep using https for this site for half a year.
+  Header always set Strict-Transport-Security "max-age=15552000"
+  # Other sites can't show this one inside a frame.
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  # Everything the site uses comes from its own server.
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+
+  # Photos, fonts, styles and scripts may stay in the browser for a while. Styles and scripts carry ?v= (tools/build.py).
+  <FilesMatch "\.(jpg|jpeg|png|webp|svg|ico|woff2)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+  <FilesMatch "\.(css|js)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
 </IfModule>
 
 <IfModule mod_alias.c>
   # The box page was called herinneringsdoos.html until December 2026.
   RedirectMatch 301 ^/herinneringsdoos(\.html)?$ /doos.html
 
-  # Short address of the design guide, without .html.
-  RedirectMatch 301 ^/ontwerpgids/?$ /ontwerpgids.html
-
   # Pages of the old site (website-v6), with and without .php.
-  RedirectMatch 301 ^/atelier(\.php)?$ /atelier.html
+  RedirectMatch 301 ^/atelier\.php$ /atelier.html
   RedirectMatch 301 ^/lasersnijden-op-maat(\.php)?$ /atelier.html
   RedirectMatch 301 ^/snelle-prototypebouw(\.php)?$ /atelier.html
   RedirectMatch 301 ^/persoonlijk-graveren(\.php)?$ /realisaties.html
   RedirectMatch 301 ^/galerij(\.php)?$ /realisaties.html
   RedirectMatch 301 ^/machines-en-materialen(\.php)?$ /materialen.html
   RedirectMatch 301 ^/opmaak-bestanden(\.php)?$ /ontwerpgids.html
-  RedirectMatch 301 ^/faq(\.php)?$ /atelier.html
+  RedirectMatch 301 ^/beginners-gids(\.php)?/?$ /ontwerpgids.html
+  RedirectMatch 301 ^/faq(\.php)?$ /atelier.html#vragen
   # Temporary (302): the webshop may come back.
   RedirectMatch 302 ^/webshop(\.php)?$ /realisaties.html
   # The contact page of the old site is now a block on the home page.

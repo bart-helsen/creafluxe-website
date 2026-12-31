@@ -8,7 +8,7 @@ Korte homepage die doorverwijst, en per taak een eigen pagina:
 
 | Pagina | Wat |
 | --- | --- |
-| `index.html` | Home: hero met snijplan-animatie, drie vertrekpunten, werkwijze, technieken, een realisatie, over mij, contact |
+| `index.html` | Home: hero met snijplan-animatie, drie vertrekpunten, werkwijze, link naar de technieken, realisaties, over mij, contact |
 | `realisaties.html` | Wat al gemaakt is, met per stuk een knop "Zoiets voor mij" die de aanvraag start |
 | `atelier.html` | Eigen idee: uitleg, offerteaanvraag in vijf stappen met samenvatting, veelgestelde vragen |
 | `samenstellen.html` | Overzicht van de drie samenstellers |
@@ -19,6 +19,7 @@ Korte homepage die doorverwijst, en per taak een eigen pagina:
 | `materialen.html` | Technieken met animaties, overzicht per materiaal, stalen uit de admin-app |
 | `ontwerpgids.html` | Gids voor wie voor het eerst een bestand maakt, met sjabloon om te downloaden |
 | `privacy.html`, `bedankt.html` | Privacyverklaring en bedankpagina (zonder JavaScript) |
+| `404.html` | Foutpagina voor een adres dat niet bestaat (`ErrorDocument` in `.htaccess`) |
 
 ## Pagina's aanpassen
 
@@ -29,6 +30,14 @@ python tools/build.py
 ```
 
 Dat script (gewone Python 3, geen pakketten) zet rond elke pagina dezelfde kop, het menu en de footer. Menu en footer staan bovenaan in `tools/build.py`. Herbruikte stukken staan in `src/partials/` (snijplan van de hero, de vier techniek-animaties, de spamvelden van een formulier). Verhoog `VERSION` in `tools/build.py` als je CSS of JavaScript wijzigt, zodat browsers de nieuwe bestanden ophalen.
+
+### Foto's
+
+Zet een nieuwe foto als JPG in `assets/img/` of `assets/img/realisaties/` en draai `python tools/photos.py` (heeft Pillow nodig: `pip install pillow`), daarna `python tools/build.py`. Het eerste script maakt kleinere WebP-versies naast de JPG; het tweede zet ze in de pagina, zodat de browser de kleinste kiest die nog scherp is. In een pagina voeg je een foto toe met `{{foto: bestand | alt-tekst | breedte op het scherm | klasse}}`.
+
+### Gedeelde links
+
+Deelt iemand een pagina via WhatsApp, Facebook of LinkedIn, dan verschijnt een beeld van 1200 × 630 uit `assets/img/delen/`. Standaard is dat `creafluxe.jpg`; een pagina krijgt een eigen beeld met `image:` in het instellingenblok.
 
 ## Bestanden
 
@@ -73,13 +82,13 @@ Soorten aanvragen (`kind` in `aanvraag.json`): `atelier`, `webshop`, `box`, `org
 
 ## Realisaties
 
-Alles staat in `assets/data/realisaties.json`; draai daarna `python tools/build.py`. Per stuk: `id`, `name`, `tag`, `text`, `material`, `image` (960 × 720), `alt`, en optioneel `price` (toont "Vanaf € … per stuk"), `link` (extra link) en `home` (ook op de startpagina). Met `"show": false` verdwijnt een stuk van de site en uit het formulier. De heupfles met leeuw en de kaarthouder met zeilschip staan zo klaar tot de licentie van de tekeningen nagekeken is.
+Alles staat in `assets/data/realisaties.json`; draai daarna `python tools/build.py`. Per stuk: `id`, `name`, `tag`, `text`, `material`, `image` (960 × 720), `alt`, en optioneel `price` (toont "Vanaf € … per stuk incl. btw") of `priceText` (eigen tekst voor de prijs, ook incl. btw), `link` (extra link) en `home` (ook op de startpagina). Met `"show": false` verdwijnt een stuk van de site en uit het formulier. De heupfles met leeuw en de kaarthouder met zeilschip staan zo klaar tot de licentie van de tekeningen nagekeken is.
 
 `atelier.html?zoals=<id>#aanvraag` opent de aanvraag met dat stuk al gekozen.
 
 ## Webshop terug aanzetten
 
-De webshop blijft werken op `webshop.html`, maar er wijst niets naartoe. Terug aanzetten: haal in `tools/build.py` het `#` weg voor de regel van de webshop in `NAV` en zet de link in de footer, verwijder de regel `head: … noindex` in `src/pages/webshop.html` en draai `python tools/build.py`.
+De webshop blijft werken op `webshop.html`, maar er wijst niets naartoe. Terug aanzetten: haal in `tools/build.py` het `#` weg voor de regel van de webshop in `NAV` en zet de link in de footer, maak `LEAVE_OUT` in `tools/package.py` leeg, verwijder de regel `head: … noindex` in `src/pages/webshop.html` en draai `python tools/build.py`.
 
 ## Producten van de webshop
 
@@ -91,16 +100,16 @@ Bij een bestelling controleert `php/aanvraag.php` het product en de gekozen opti
 
 ## Materialen (stalen uit de admin-app)
 
-De foto's van de materialen beheer je in de admin-app (Materialen, bij *Stalen & bewerkingen*). Zet daar **Toon op de website** aan en ze verschijnen op `materialen.html`. De admin-app staat standaard op `https://admin.creafluxe.be`; pas dat aan met `admin_url` in `private/config.php` of de variabele `ADMIN_URL`.
+De foto's van de materialen beheer je in de admin-app (Materialen, bij *Stalen & bewerkingen*). Zet daar **Toon op de website** aan en ze verschijnen op `materialen.html`. De namen op de site (vlakgraveren, fotograveren, lijngraveren, snijden; MDF en acryl) staan in `assets/js/materialen.js`: de admin-app gebruikt de namen van de lasersoftware. `php/materiaal-foto.php` verkleint de foto's en heeft daarvoor de PHP-extensie `gd` nodig; zonder `gd` krijgt de bezoeker de originelen van meer dan 1 MB. De admin-app staat standaard op `https://admin.creafluxe.be`; pas dat aan met `admin_url` in `private/config.php` of de variabele `ADMIN_URL`.
 
 ## Online zetten (easyhost)
 
 1. Draai `python tools/package.py --eerste-keer` voor de eerste keer, daarna `python tools/package.py`. Dat bouwt de pagina's en maakt `creafluxe-website.zip` naast deze map. Zonder `--eerste-keer` zit `private/config.php` er niet in, zodat de instellingen op de server blijven staan.
 2. Neem een kopie van de huidige site en pak de zip uit in de webroot. Let op de verborgen bestanden `.htaccess` en `.user.ini`.
-3. PHP 8.1 of nieuwer (easyhost: 8.4), met `curl`, `fileinfo` en `mbstring`. De postvakken offerte@ en noreply@ moeten bestaan.
+3. PHP 8.1 of nieuwer (easyhost: 8.4), met `curl`, `fileinfo`, `gd` en `mbstring`. De postvakken offerte@ en noreply@ moeten bestaan.
 4. Stuur een testaanvraag vanaf het atelier en de drie samenstellers.
 
-`.htaccess` stuurt de adressen van de oude site door en dwingt https af. `.user.ini` geeft plaats aan bestanden tot samen 15 MB. Adres, telefoon, mail en sociale media staan op één plaats: `COMPANY` in `tools/build.py`. Ze komen in de footer, in het contactblok op de homepage en in de bedrijfsgegevens voor Google (JSON-LD, enkel op de homepage).
+`.htaccess` stuurt de adressen van de oude site door, laat elke pagina ook zonder `.html` werken, dwingt https af en zet de beveiligingsheaders. De webshop zit niet in de zip (`LEAVE_OUT` in `tools/package.py`); `webshop.html` stuurt daar door naar de realisaties. `.user.ini` geeft plaats aan bestanden tot samen 15 MB. Adres, telefoon, mail en sociale media staan op één plaats: `COMPANY` in `tools/build.py`. Ze komen in de footer, in het contactblok op de homepage en in de bedrijfsgegevens voor Google (JSON-LD, enkel op de homepage).
 
 `tools/build.py` maakt ook `sitemap.xml`; `robots.txt` verwijst ernaar. Een pagina met `noindex` of met `sitemap: no` in het instellingenblok komt er niet in. Dien `https://creafluxe.be/sitemap.xml` na het online zetten in bij Google Search Console.
 

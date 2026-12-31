@@ -1,5 +1,6 @@
 <!--
-title: Doos samenstellen · Creafluxe
+title: Houten doos op maat samenstellen · Creafluxe
+image: assets/img/delen/doos.jpg
 description: Stel je eigen houten doos samen: formaat, deksel, vakken en een gravure met naam en datum. Creafluxe snijdt en graveert ze op maat.
 nav: samenstellen
 scripts: assets/js/configurator-box.js
@@ -10,8 +11,9 @@ head: <script type="importmap">{"imports": {"three": "./assets/vendor/three/thre
       <div class="container">
         <div class="section-head">
           <p class="eyebrow">Zelf samenstellen</p>
-          <h1>Doos</h1>
-          <p class="section-intro">Een houten doos met vingerverbindingen, voor wat je erin wil bewaren of cadeau wil geven, als doos met deksel of in de vorm van een boek. Kies het formaat, het deksel en de vakken, en wat er op het deksel gegraveerd wordt. Je krijgt binnen twee werkdagen een prijs; pas als je akkoord gaat, maak ik ze.</p>
+          <h1>Stel je houten doos op maat samen</h1>
+          <p class="section-intro">Een doos met vingerverbindingen, voor wat je erin wil bewaren of cadeau wil geven, als doos met deksel of in de vorm van een boek. Kies het formaat, het deksel en de vakken, en wat er op het deksel gegraveerd wordt. Je krijgt binnen twee werkdagen een richtprijs; pas als je akkoord gaat, maak ik ze.</p>
+          <p class="config-material"><strong>Materiaal:</strong> multiplex van lindehout, 3 mm dik voor kleine dozen en 4 mm voor grotere.</p>
         </div>
 
         <noscript><p class="hint is-warning">De samensteller werkt met JavaScript. Staat dat uit? Beschrijf je doos dan via het <a href="atelier.html#aanvraag">aanvraagformulier</a>.</p></noscript>
@@ -27,14 +29,16 @@ head: <script type="importmap">{"imports": {"three": "./assets/vendor/three/thre
               <button type="button" role="tab" id="tab-lid" aria-selected="false" aria-controls="preview-svg">Deksel</button>
               <button type="button" role="tab" id="tab-inside" aria-selected="false" aria-controls="preview-svg">Binnenkant</button>
             </div>
+            <div class="preview-stage" id="preview-stage"><div class="preview-view" id="preview-view">
             <div id="preview-3d" class="preview-3d" role="img" aria-label="3D-voorbeeld van je doos; sleep om te draaien" hidden>
-              <p class="preview-3d-loading" id="preview-3d-loading">3D-voorbeeld laden…</p>
+              <img class="preview-3d-poster" id="preview-3d-poster" src="assets/img/doos-3d.webp" alt="" width="960" height="720">
               <div class="preview-3d-bar">
                 <button type="button" class="btn btn-small btn-ghost" id="lid-toggle">Open deksel</button>
                 <span class="caption">Sleep om te draaien, zoom met scrollen of twee vingers</span>
               </div>
             </div>
             <svg id="preview-svg" class="preview-svg" role="img" aria-labelledby="preview-desc" xmlns="http://www.w3.org/2000/svg"></svg>
+            </div></div>
             <p class="caption" id="preview-desc"></p>
             <p class="caption">Schematisch voorbeeld. Lettertype en versiering kunnen licht afwijken van de echte gravure.</p>
           </div>
@@ -73,6 +77,7 @@ head: <script type="importmap">{"imports": {"three": "./assets/vendor/three/thre
                 </div>
                 <p class="hint">Binnenmaat. Breedte 120–340, diepte 100–250, hoogte 50–150 mm.</p>
               </div>
+              <p class="hint is-warning" id="size-note" role="status" hidden></p>
             </fieldset>
 
             <!-- 3. Deksel (doos) of rug (boek) -->
@@ -179,7 +184,7 @@ head: <script type="importmap">{"imports": {"three": "./assets/vendor/three/thre
               </div>
 
               <div class="field" id="artwork-mode-field" hidden>
-                <span class="field-label" id="artwork-mode-label">Hoe graveren we het?</span>
+                <span class="field-label" id="artwork-mode-label">Hoe wil je het laten graveren?</span>
                 <div class="segmented" role="radiogroup" aria-labelledby="artwork-mode-label">
                   <label><input type="radio" name="artwork-mode" value="vector" checked><span>Als tekening</span></label>
                   <label id="artwork-mode-photo-wrap"><input type="radio" name="artwork-mode" value="photo"><span>Als foto</span></label>
@@ -256,7 +261,7 @@ head: <script type="importmap">{"imports": {"three": "./assets/vendor/three/thre
               </div>
               <div class="field">
                 <label for="f-brief">Opmerkingen <span class="optional">(optioneel)</span></label>
-                <textarea id="f-brief" name="brief" rows="3" maxlength="4000" placeholder="Houtsoort, voor wanneer je ze nodig hebt, iets wat je nog wil vragen…"></textarea>
+                <textarea id="f-brief" name="brief" rows="3" maxlength="4000" placeholder="Een ander materiaal, voor wanneer je ze nodig hebt, iets wat je nog wil vragen…"></textarea>
               </div>
 
               <div class="hp" aria-hidden="true">
@@ -271,13 +276,25 @@ head: <script type="importmap">{"imports": {"three": "./assets/vendor/three/thre
               </div>
 
               <div class="form-actions">
-                <button class="btn" type="submit">Vraag een prijs aan</button>
+                <button class="btn" type="submit">Vraag een offerte</button>
                 <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
               </div>
-              <p class="hint">Dit is nog geen bestelling. Je krijgt eerst een voorstel met prijs.</p>
+              <p class="hint">Dit is nog geen bestelling. Je krijgt eerst een voorstel met richtprijs.</p>
             </fieldset>
           </div>
         </form>
+      </div>
+    </section>
+
+    <section class="section band-alt">
+      <div class="container about">
+        {{foto: assets/img/realisaties/boekdoos-tijdschriften.jpg | Houten boekdoos met een rug in donkerblauwe denim, een gegraveerde bladerrand en de titel Mijn MOR Magazines | (max-width: 860px) calc(100vw - 40px), 430px | about-media}}
+        <div class="about-body">
+          <p class="eyebrow">In het echt</p>
+          <h2>Een boekdoos uit mijn atelier</h2>
+          <p class="lead">Dit is het model <em>Boek</em>, gemaakt om een reeks tijdschriften in te bewaren: kaften in lindehout van 4 mm, een rug in denim en een elastiek rond een houten knoop.</p>
+          <p><a class="link-arrow" href="realisaties.html">Bekijk alle realisaties</a></p>
+        </div>
       </div>
     </section>
   </main>
