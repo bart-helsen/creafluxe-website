@@ -38,7 +38,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
-VERSION = "24"   # raise when CSS or JS changes, so browsers fetch the new files
+VERSION = "25"   # raise when CSS or JS changes, so browsers fetch the new files
 
 SITE = "https://creafluxe.be/"   # the live address, for sitemap.xml and the details for Google
 
@@ -120,7 +120,7 @@ FOOT = """
         </div>
         <div>
           <p class="footer-label">Weten</p>
-          <p><a href="materialen.html">Materialen</a><br><a href="ontwerpgids.html">Ontwerpgids</a><br><a href="atelier.html#vragen">Veelgestelde vragen</a><br><a href="voorwaarden.html">Verkoopsvoorwaarden</a><br><a href="privacy.html">Privacy</a></p>
+          <p><a href="materialen.html">Materialen</a><br><a href="ontwerpgids.html">Ontwerpgids</a><br><a href="atelier.html#vragen">Veelgestelde vragen</a><br><a href="voorwaarden.html">Verkoopsvoorwaarden</a><br><a href="voorwaarden.html#garantie">Wettelijke garantie</a><br><a href="privacy.html">Privacy</a></p>
         </div>
         <div>
           <p class="footer-label">Contact</p>

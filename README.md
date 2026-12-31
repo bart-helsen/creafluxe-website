@@ -19,6 +19,7 @@ Korte homepage die doorverwijst, en per taak een eigen pagina:
 | `materialen.html` | Technieken met animaties, overzicht per materiaal, stalen uit de admin-app |
 | `ontwerpgids.html` | Gids voor wie voor het eerst een bestand maakt, met sjabloon om te downloaden |
 | `voorwaarden.html` | Verkoopsvoorwaarden (eerste ontwerp, laten nakijken voor de site live gaat) |
+| `src/partials/eu-garantie.html` | Officiële Europese kennisgeving over de wettelijke garantie, op `voorwaarden.html` en bij elk formulier. De afbeelding komt van de Europese Commissie: niet aanpassen |
 | `privacy.html`, `bedankt.html` | Privacyverklaring en bedankpagina (zonder JavaScript) |
 | `404.html` | Foutpagina voor een adres dat niet bestaat (`ErrorDocument` in `.htaccess`) |
 
